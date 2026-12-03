@@ -34,3 +34,23 @@ Last Refresh Date = FORMAT ( MAX ( clean_weather_data[loaded_at] ), "yyyy-mm-dd"
 
 // For the bar chart
 Average Temperature = AVERAGE ( clean_weather_data[temp_avg] )
+
+// ---- Accuracy page (table fact_forecast_accuracy) ----
+MAE Max Temp = AVERAGEX ( fact_forecast_accuracy, ABS ( fact_forecast_accuracy[error_temp_max] ) )
+
+MAE Min Temp = AVERAGEX ( fact_forecast_accuracy, ABS ( fact_forecast_accuracy[error_temp_min] ) )
+
+// Positive = forecast too warm
+Bias Max Temp = AVERAGE ( fact_forecast_accuracy[error_temp_max] )
+
+Rain Hit Rate = AVERAGE ( fact_forecast_accuracy[rain_hit] )
+
+Scored Forecasts = COUNTROWS ( fact_forecast_accuracy ) + 0
+
+// ---- Pipeline health page (table etl_run) ----
+Last Run Status =
+VAR LastId = MAX ( etl_run[run_id] )
+RETURN CALCULATE ( SELECTEDVALUE ( etl_run[status] ), etl_run[run_id] = LastId )
+
+Success Rate =
+DIVIDE ( CALCULATE ( COUNTROWS ( etl_run ), etl_run[status] = "OK" ) + 0, COUNTROWS ( etl_run ) )

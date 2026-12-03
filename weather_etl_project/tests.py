@@ -62,6 +62,38 @@ class TransformTests(unittest.TestCase):
         self.assertEqual(list(out["is_rainy"]), [0, 1])
 
 
+class ActualTests(unittest.TestCase):
+    def test_parse_actual_uses_weather_date(self):
+        rows = ex.parse_daily("Tashkent", 41.2995, 69.2401, sample(), "weather_date", config.ACTUAL_SOURCE)
+        self.assertIn("weather_date", rows[0])
+        self.assertEqual(rows[0]["source_system"], config.ACTUAL_SOURCE)
+
+
+class DatabaseTests(unittest.TestCase):
+    """Needs SQL Server. All inserted rows are rolled back."""
+
+    def test_accuracy_view_scores_last_forecast_of_each_issue_day(self):
+        config.init_db()
+        conn = config.get_connection()
+        try:
+            forecast = ("INSERT INTO dbo.raw_weather_data (city, latitude, longitude, forecast_date, temp_max, temp_min,"
+                        " precipitation, windspeed_max, weathercode, loaded_at, source_system, raw_json)"
+                        " VALUES (N'ZZTest', 0, 0, ?, ?, 1, ?, 1, 0, ?, 'TEST', '{}')")
+            conn.execute(forecast, "2000-01-03", 99.0, 0.0, "2000-01-01T09:00:00")
+            conn.execute(forecast, "2000-01-03", 12.0, 0.0, "2000-01-01T18:00:00")
+            conn.execute(forecast, "2000-01-03", 11.0, 2.0, "2000-01-02T09:00:00")
+            conn.execute(forecast, "2000-01-03", 50.0, 2.0, "2000-01-04T09:00:00")  # after the fact: not a forecast
+            conn.execute("INSERT INTO dbo.raw_actual_weather (city, latitude, longitude, weather_date, temp_max,"
+                         " temp_min, precipitation, windspeed_max, weathercode, loaded_at, source_system, raw_json)"
+                         " VALUES (N'ZZTest', 0, 0, '2000-01-03', 10, 1, 3, 1, 61, '2000-01-05', 'TEST', '{}')")
+            rows = conn.execute("SELECT days_ahead, error_temp_max, rain_hit FROM dbo.fact_forecast_accuracy"
+                                " WHERE city = N'ZZTest' ORDER BY days_ahead").fetchall()
+        finally:
+            conn.rollback()
+            conn.close()
+        self.assertEqual([tuple(r) for r in rows], [(1, 1.0, 1), (2, 2.0, 0)])
+
+
 class KpiTests(unittest.TestCase):
     def test_compare_tolerance(self):
         self.assertEqual(kpi.compare("x", 1.000001, 1.0)["status"], "PASS")

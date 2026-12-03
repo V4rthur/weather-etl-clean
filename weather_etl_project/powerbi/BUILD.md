@@ -23,8 +23,25 @@
   `hot_rank = RANKX ( clean_weather_data, clean_weather_data[temp_max] + clean_weather_data[clean_id] / 1000000000 )`,
   then a table of `city`, `forecast_date`, `temp_max` filtered to `hot_rank <= 5` (ties cannot add a sixth row).
   The rank covers all data and does not change with slicers.
-- Map: needs latitude/longitude, which the clean table does not hold (the TZ column list omits them).
-  Import `SELECT DISTINCT city, latitude, longitude FROM dbo.raw_weather_data` as a second table and relate on `city`.
+- Map: use latitude/longitude from `dim_city` (see the Level 2 model below).
+
+## Level 2 model
+Also load `fact_forecast_accuracy`, `dim_city`, `dim_date`, `etl_run` (drop the `dbo ` prefix from names).
+Relationships (one to many, single direction):
+- `dim_city[city]` -> `clean_weather_data[city]` and `fact_forecast_accuracy[city]`
+- `dim_date[date]` -> `clean_weather_data[forecast_date]` and `fact_forecast_accuracy[forecast_date]`
+
+Use `dim_city[city]` and `dim_date[date]` in slicers; mark `dim_date` as the date table.
+`dim_city` has latitude/longitude, so the map needs no extra import.
+The two "Latest ... Max Temp" measures keep working with these slicers' date filter.
+
+| Page | Visuals |
+|---|---|
+| Forecast | the TZ visuals above |
+| Accuracy | cards `MAE Max Temp`, `Bias Max Temp`, `Rain Hit Rate`, `Scored Forecasts`; line `days_ahead` x `MAE Max Temp`; bar `city` x `MAE Max Temp`. Note on the page: actuals are model reanalysis. |
+| Pipeline health | cards `Last Run Status`, `Success Rate`; table of `etl_run` newest first |
+
+The Accuracy page is blank until at least one forecast date has passed.
 
 ## Check before submitting
 With no slicer selected, every card must equal the `computed` column of `kpi_results.csv`.
