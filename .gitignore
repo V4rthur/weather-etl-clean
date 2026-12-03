@@ -1,0 +1,4 @@
+__pycache__/
+weather_etl_project/logs/
+weather_etl_project/kpi_results.csv
+.superpowers/

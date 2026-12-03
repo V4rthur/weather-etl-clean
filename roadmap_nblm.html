@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Weather ETL Roadmap</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1252px;overflow:hidden;background:#fbf7ef;color:#1f2a37;font:19px/1.4 "Segoe UI",sans-serif;padding:44px 60px}
+h1{text-align:center;font-size:62px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,#ffe08a 62%)}
+.sub{text-align:center;font-size:23px;color:#5b6572;margin:6px 0 34px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:322px 322px;gap:46px 52px}
+.c{position:relative;border-radius:28px;padding:22px 26px;border:3px solid var(--k);background:var(--bg)}
+.c svg{width:104px;height:104px;display:block;margin:0 auto 6px}
+.c h2{font-size:30px;text-align:center;font-weight:800;margin-bottom:8px}
+.c ul{list-style:none;font-size:18.5px}
+.c li{padding-left:22px;position:relative;margin-bottom:3px}
+.c li::before{content:"";position:absolute;left:3px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--k)}
+.n{position:absolute;top:-22px;left:-18px;width:60px;height:60px;border-radius:50%;background:var(--k);color:#fff;font-size:30px;font-weight:800;display:grid;place-items:center;border:5px solid #fbf7ef}
+.c.r::after,.c.l::after,.c.d::after{position:absolute;width:44px;height:44px;border-radius:50%;background:#1f2a37;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700;z-index:2}
+.c.r::after{content:"→";right:-51px;top:138px}
+.c.l::after{content:"←";left:-51px;top:138px}
+.c.d::after{content:"↓";left:calc(50% - 22px);bottom:-48px}
+.blue{--k:#3b73d9;--bg:#e8f0fd}.teal{--k:#128c7e;--bg:#e2f5f1}.violet{--k:#7a5bc7;--bg:#f0ebfb}.green{--k:#3f8f46;--bg:#e9f6e6}
+.amber{--k:#d48806;--bg:#fff1d1}.coral{--k:#d9573f;--bg:#fde9e4}.slate{--k:#475569;--bg:#edf0f4}
+.amber{border-style:dashed}
+.stat{grid-column:1;grid-row:2;border-radius:28px;background:#1f2a37;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.stat b{font-size:108px;line-height:1;color:#ffd45e}.stat span{font-size:24px;font-weight:700}.stat small{font-size:18px;color:#c4ccd8;margin-top:8px}
+.p5{grid-column:4;grid-row:2}.p6{grid-column:3;grid-row:2}.p7{grid-column:2;grid-row:2}
+.bottom{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:30px;margin-top:34px}
+.box{background:#fff;border-radius:24px;padding:20px 26px;box-shadow:0 6px 22px rgba(31,42,55,.08);height:300px}
+.box h3{font-size:25px;font-weight:800;margin-bottom:12px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:15px}
+.scale div{border-radius:14px;padding:10px 2px}.scale b{display:block;font-size:15.5px}
+.codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:15.5px}
+.codes span{background:#f1f3f6;border-radius:30px;padding:5px 13px}.codes b{margin-right:5px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:#e9f6e6;border-radius:14px;padding:9px 14px;font-size:16.5px;font-weight:600}
+.kpi div:last-child{grid-column:span 2}
+.vs{display:flex;align-items:center;justify-content:space-between;text-align:center;font-weight:700}
+.vs div{background:#edf0f4;border-radius:16px;padding:14px 8px;width:170px}.vs small{display:block;font-weight:400;color:#5b6572;font-size:15px}
+.vs i{font-style:normal;font-size:40px;color:#d48806}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;text-align:center;font-weight:800}
+.res div{border-radius:14px;padding:14px}.res small{display:block;font-weight:400;font-size:15px}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="db" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/><path d="M27 31v39c0 6 10 11 23 11s23-5 23-11V31" fill="currentColor" stroke="#1f2a37" stroke-width="3"/><ellipse cx="50" cy="31" rx="23" ry="10" fill="#fff" stroke="#1f2a37" stroke-width="3"/><path d="M27 45c0 6 10 11 23 11s23-5 23-11M27 59c0 6 10 11 23 11s23-5 23-11" fill="none" stroke="#1f2a37" stroke-width="3"/></symbol>
+</defs></svg>
+
+<h1>Weather ETL: from <em>free API</em> to <em>trusted dashboard</em></h1>
+<p class="sub">A seven-step roadmap · Open-Meteo → SQL → pandas → Power BI</p>
+
+<div class="grid">
+<div class="c blue r"><div class="n">1</div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="62" cy="36" r="15" fill="#ffc83d" stroke="#1f2a37" stroke-width="3"/><path d="M29 72a14 14 0 0 1 1-28 20 20 0 0 1 37 1 14 14 0 0 1 3 27z" fill="#9cc0ff" stroke="#1f2a37" stroke-width="3"/></svg>
+<h2>Extract</h2><ul><li>7-day forecast for 6 cities</li><li>Check HTTP status and <b>daily</b></li><li>Timeout, retry, log errors</li></ul></div>
+
+<div class="c teal r"><div class="n">2</div><svg style="color:#6fd0c2"><use href="#db"/></svg>
+<h2>Load raw</h2><ul><li>One row per city per day</li><li>Original values and raw_json</li><li>Append-only history</li></ul></div>
+
+<div class="c violet r"><div class="n">3</div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/><path d="M22 28h56L57 54v24L43 69V54z" fill="#b9a4f0" stroke="#1f2a37" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="16" r="4" fill="#1f2a37"/><circle cx="54" cy="12" r="4" fill="#1f2a37"/><circle cx="66" cy="18" r="4" fill="#1f2a37"/></svg>
+<h2>Transform</h2><ul><li>Remove duplicates, fix types</li><li>Average and range of temperature</li><li>Weather category, comfort, flags</li></ul></div>
+
+<div class="c teal d"><div class="n">4</div><svg style="color:#6fd0c2" viewBox="0 0 100 100"><use href="#db"/><circle cx="76" cy="74" r="17" fill="#3f8f46" stroke="#fff" stroke-width="3"/><path d="M68 74l6 6 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg>
+<h2>Load clean</h2><ul><li>Analytics-ready table</li><li>Unique city + forecast date</li><li>Safe to run again</li></ul></div>
+
+<div class="stat"><b>42</b><span>records per fresh load</span><small>6 cities × 7 days<br>Tashkent · Samarkand · Bukhara<br>Namangan · Andijan · Nukus</small></div>
+
+<div class="c slate p7"><div class="n">7</div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="31" fill="#cbd5e1" stroke="#1f2a37" stroke-width="3"/><path d="M50 30v20l15 9" fill="none" stroke="#1f2a37" stroke-width="5" stroke-linecap="round"/></svg>
+<h2>Automate</h2><ul><li>One script: run_pipeline.py</li><li>Daily at 09:00</li><li>Task Scheduler or cron</li></ul></div>
+
+<div class="c green p6 l"><div class="n">6</div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/><rect x="21" y="25" width="58" height="50" rx="7" fill="#d7efd3" stroke="#1f2a37" stroke-width="3"/><path d="M34 66V52M50 66V37M66 66V46" stroke="#3f8f46" stroke-width="9"/></svg>
+<h2>Visualize</h2><ul><li>Power BI on the clean table</li><li>KPI cards, bar chart, table</li><li>City and date slicers</li></ul></div>
+
+<div class="c amber p5 l"><div class="n">5</div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/><path d="M50 17l28 11v21c0 18-12 29-28 35-16-6-28-17-28-35V28z" fill="#ffd45e" stroke="#1f2a37" stroke-width="3" stroke-linejoin="round"/><path d="M37 50l10 10 18-21" fill="none" stroke="#1f2a37" stroke-width="6" stroke-linecap="round"/></svg>
+<h2>Verify KPIs</h2><ul><li>Every KPI calculated two ways</li><li>Formula, null, duplicate checks</li><li>Any FAIL gives exit code 1</li></ul></div>
+</div>
+
+<div class="bottom">
+<div class="box"><h3>Transformation rules</h3>
+<div class="scale">
+<div style="background:#d7e6ff"><b>Very Cold</b>below 0°</div><div style="background:#e1f3fb"><b>Cold</b>0 to &lt;15°</div><div style="background:#dcf3e8"><b>Comfort</b>15 to &lt;25°</div><div style="background:#ffeec2"><b>Warm</b>25 to &lt;32°</div><div style="background:#ffd9cd"><b>Hot</b>32° and up</div></div>
+<div class="codes"><span><b>0</b>Clear</span><span><b>1–3</b>Partly Cloudy</span><span><b>45, 48</b>Fog</span><span><b>51–67</b>Rain</span><span><b>71–77</b>Snow</span><span><b>80–99</b>Showers / Storm</span><span><b>else</b>Other</span></div>
+<div class="codes"><span><b>Hot day</b>max ≥ 30°</span><span><b>Rainy</b>rain &gt; 0 mm</span></div></div>
+
+<div class="box"><h3>The trust check</h3>
+<div class="vs"><div>Computed<small>from clean table</small></div><i>=?</i><div>Expected<small>rebuilt from raw</small></div></div>
+<div class="res"><div style="background:#e9f6e6;color:#2f6f35">✓ PASS<small>values match</small></div><div style="background:#fde9e4;color:#a63a26;border:2px dashed #d9573f">✕ FAIL<small>exit code 1</small></div></div>
+<p style="text-align:center;margin-top:14px;font-size:16px;color:#5b6572">Results saved to kpi_results.csv</p></div>
+
+<div class="box"><h3>7 KPIs on the dashboard</h3>
+<div class="kpi"><div>Total cities</div><div>Avg max temperature</div><div>Latest Tashkent max</div><div>Hot days count</div><div>Latest Samarkand max</div><div>Rainy days count</div><div>Last refresh date</div></div></div>
+</div>
+</body></html>

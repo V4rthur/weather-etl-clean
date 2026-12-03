@@ -1,0 +1,36 @@
+// Table name in the model: clean_weather_data. Create each as a separate measure.
+
+Total Cities = DISTINCTCOUNT ( clean_weather_data[city] )
+
+Latest Tashkent Max Temp =
+VAR LastDate =
+    CALCULATE ( MAX ( clean_weather_data[forecast_date] ), clean_weather_data[city] = "Tashkent" )
+RETURN
+    CALCULATE (
+        MAX ( clean_weather_data[temp_max] ),
+        clean_weather_data[city] = "Tashkent",
+        clean_weather_data[forecast_date] = LastDate
+    )
+
+Latest Samarkand Max Temp =
+VAR LastDate =
+    CALCULATE ( MAX ( clean_weather_data[forecast_date] ), clean_weather_data[city] = "Samarkand" )
+RETURN
+    CALCULATE (
+        MAX ( clean_weather_data[temp_max] ),
+        clean_weather_data[city] = "Samarkand",
+        clean_weather_data[forecast_date] = LastDate
+    )
+
+Average Max Temperature = AVERAGE ( clean_weather_data[temp_max] )
+
+Hot Days Count =
+COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ) + 0
+
+Rainy Days Count =
+COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ) + 0
+
+Last Refresh Date = FORMAT ( MAX ( clean_weather_data[loaded_at] ), "yyyy-mm-dd" )
+
+// For the bar chart
+Average Temperature = AVERAGE ( clean_weather_data[temp_avg] )
