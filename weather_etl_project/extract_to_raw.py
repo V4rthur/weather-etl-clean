@@ -14,17 +14,22 @@ log = get_logger("extract")
 VALUE_COLUMNS = ("temp_max", "temp_min", "precipitation", "windspeed_max", "weathercode")
 
 
-def get_json(url, params, attempts=3):
+def get(url, params, attempts=3):
     for attempt in range(1, attempts + 1):
         try:
             response = requests.get(url, params=params, timeout=30)
             response.raise_for_status()
-            return response.json()
+            return response
         except requests.RequestException as error:
             log.warning("API attempt %d/%d failed: %s", attempt, attempts, error)
             if attempt == attempts:
                 raise
-            time.sleep(2 * attempt)
+            limited = getattr(error.response, "status_code", None) == 429
+            time.sleep(65 if limited else 2 * attempt)  # Open-Meteo limits calls per minute
+
+
+def get_json(url, params):
+    return get(url, params).json()
 
 
 def query(lat, lon, **extra):
@@ -35,10 +40,10 @@ def fetch_forecast(lat, lon):
     return get_json(config.API_URL, query(lat, lon, forecast_days=config.FORECAST_DAYS))
 
 
-def fetch_actual(lat, lon):
+def fetch_actual(lat, lon, start=None, end=None):
     today = config.tashkent_now().date()
-    return get_json(config.ARCHIVE_URL, query(lat, lon, start_date=today - timedelta(days=config.ACTUAL_DAYS),
-                                              end_date=today - timedelta(days=1)))
+    return get_json(config.ARCHIVE_URL, query(lat, lon, start_date=start or today - timedelta(days=config.ACTUAL_DAYS),
+                                              end_date=end or today - timedelta(days=1)))
 
 
 def parse_daily(city, lat, lon, payload, date_column="forecast_date", source=config.SOURCE_SYSTEM):

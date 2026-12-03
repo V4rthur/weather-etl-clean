@@ -38,8 +38,21 @@ The two "Latest ... Max Temp" measures keep working with these slicers' date fil
 | Page | Visuals |
 |---|---|
 | Forecast | the TZ visuals above |
-| Accuracy | cards `MAE Max Temp`, `Bias Max Temp`, `Rain Hit Rate`, `Scored Forecasts`; line `days_ahead` x `MAE Max Temp`; bar `city` x `MAE Max Temp`. Note on the page: actuals are model reanalysis. |
+| Accuracy | cards `MAE Max Temp`, `Bias Max Temp`, `Rain Hit Rate`, `Scored Forecasts`; line `days_ahead` x `MAE Max Temp`; bar `city` x `MAE Max Temp`. Note on the page: temperature actuals are airport stations, rain is model reanalysis. |
 | Pipeline health | cards `Last Run Status`, `Success Rate`; table of `etl_run` newest first |
+
+## Model comparison page
+Load `fact_model_accuracy`; relate `dim_city[city]` and `dim_date[date]` to it as above.
+Filter the page to `in_common_sample = 1`.
+
+| Visual | Fields |
+|---|---|
+| Line | `days_ahead` x `Model MAE Max Temp`, legend `model` |
+| Matrix | rows `city`, columns `model`, value `Model MAE Max Temp` (conditional formatting) |
+| Bar | `model` x `Model Bias Max Temp` |
+| Slicers | `days_ahead`, `dim_date[month_name]` |
+
+Put this on the page: "Temperature: against airport station readings. Rain: against model reanalysis, which likely favours ECMWF."
 
 The Accuracy page is blank until at least one forecast date has passed.
 

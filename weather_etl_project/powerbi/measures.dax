@@ -54,3 +54,10 @@ RETURN CALCULATE ( SELECTEDVALUE ( etl_run[status] ), etl_run[run_id] = LastId )
 
 Success Rate =
 DIVIDE ( CALCULATE ( COUNTROWS ( etl_run ), etl_run[status] = "OK" ) + 0, COUNTROWS ( etl_run ) )
+
+// ---- Model comparison page (table fact_model_accuracy, filtered to in_common_sample = 1) ----
+Model MAE Max Temp = AVERAGEX ( fact_model_accuracy, ABS ( fact_model_accuracy[error_temp_max] ) )
+
+Model Bias Max Temp = AVERAGE ( fact_model_accuracy[error_temp_max] )
+
+Model Rain Hit Rate = AVERAGE ( fact_model_accuracy[rain_hit] )

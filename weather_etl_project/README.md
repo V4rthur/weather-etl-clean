@@ -23,10 +23,38 @@ Each run also loads the last 14 completed days from the Open-Meteo **archive API
 | `etl_run` | one row per pipeline run: times, status, row counts, KPI pass/fail, error |
 
 - A forecast can be scored only after its date has passed, so accuracy starts empty and fills day by day.
-- "Actual" values are weather-model reanalysis, not weather station readings.
+- Actual temperatures are airport station readings; actual rain is weather-model reanalysis. A date is scored
+  only when both exist.
 - If a day has several runs, the last one counts as that day's forecast. `days_ahead` 0 is a same-day forecast.
 - `days_ahead` goes up to 6 (7 forecast days).
 - Actuals are fetched after the KPI check, so an archive outage cannot block the forecast; the run is logged as ERROR.
+
+## Model comparison
+`model_accuracy.py` loads what ECMWF, GFS and ICON forecast 1-7 days ahead (Open-Meteo **Previous Runs API**,
+hourly, aggregated to days) and scores it against the same actuals. Load a year of history (forecasts, reanalysis and stations) once:
+```powershell
+python model_accuracy.py --days 365
+```
+The daily pipeline then refreshes the last 14 days (skipped with `--offline`).
+
+| Object | Content |
+|---|---|
+| `raw_model_response` | original API responses |
+| `model_forecast_daily` | daily max, min, rain per city, model, date, days ahead |
+| `fact_model_accuracy` | forecast vs actual; `in_common_sample` = all 3 models have the row |
+| `model_summary` | error by city, model and days ahead, common sample only |
+| `raw_station_response`, `station_daily` | airport METAR temperatures (`stations.py`) and daily max/min |
+
+Read the results with care:
+- **Temperature** is scored against airport stations (UZTT, UZSS, UZSB, UZFN, UZFA, UZNN; Iowa Environmental
+  Mesonet METAR archive). A station day needs reports in at least 22 different hours. Readings are whole degrees,
+  and airports are some distance from the city points the models are asked about.
+- **Rain** is still scored against Open-Meteo's archive reanalysis, which leans on ECMWF and likely favours it.
+- `reanalysis_error_temp_*` keeps the old temperature comparison. It favours ECMWF: for 2025-12-04 to 2026-12-03,
+  1-day max temperature error was ICON 1.25 / ECMWF 1.52 / GFS 1.88 °C against stations, but
+  1.13 / 0.83 / 1.97 against reanalysis.
+- ICON has no 7-day lead, so day 7 is outside the common sample.
+- These are separate from `fact_forecast_accuracy`, which scores the forecasts this pipeline saved itself.
 
 ## Setup
 Needs SQL Server on this machine (Windows authentication) and "ODBC Driver 17 for SQL Server".

@@ -25,6 +25,15 @@ SOURCE_SYSTEM = "OPEN_METEO_JSON"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 ACTUAL_SOURCE = "OPEN_METEO_ARCHIVE"
 ACTUAL_DAYS = 14  # completed days re-fetched each run, so late corrections and missed runs are covered
+PREVIOUS_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
+MODEL_SOURCE = "OPEN_METEO_PREVIOUS_RUNS"
+MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"]  # sql/models.sql expects 3
+LEADS = range(1, 8)  # days ahead
+STATION_URL = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
+STATION_SOURCE = "IEM_METAR"
+STATIONS = {"Tashkent": "UZTT", "Samarkand": "UZSS", "Bukhara": "UZSB",  # airport nearest each city
+            "Namangan": "UZFN", "Andijan": "UZFA", "Nukus": "UZNN"}
+MIN_HOURS = 22  # hours of the day that need a report before its max/min are trusted
 
 
 def tashkent_now():
@@ -61,7 +70,7 @@ def init_db():
         conn.close()
     conn = get_connection(autocommit=True)
     try:
-        for name in ("create_raw_table.sql", "create_clean_table.sql", "upgrade.sql"):
+        for name in ("create_raw_table.sql", "create_clean_table.sql", "upgrade.sql", "models.sql"):
             conn.execute((SQL_DIR / name).read_text(encoding="utf-8"))
     finally:
         conn.close()

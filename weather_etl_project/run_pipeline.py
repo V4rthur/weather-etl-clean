@@ -7,6 +7,8 @@ import sys
 import config
 import extract_to_raw
 import kpi_verification
+import model_accuracy
+import stations
 import transform_to_clean
 from logger import get_logger
 
@@ -35,6 +37,9 @@ def main(offline=False):
         stats["kpi_passed"], stats["kpi_failed"] = kpi_verification.run()
         # Last, so an archive outage cannot block the forecast, which cannot be fetched again later.
         stats["actual_rows"] = extract_to_raw.run_actuals(offline=offline, run_id=run_id)
+        if not offline:
+            model_accuracy.run(run_id=run_id)
+            stations.run(run_id=run_id)
         status = "KPI_FAIL" if stats["kpi_failed"] else "OK"
     except Exception as error:
         log.exception("pipeline failed")
