@@ -1,0 +1,214 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "health02",
+  "position": {
+    "x": 16,
+    "y": 181,
+    "z": 2,
+    "width": 1248,
+    "height": 523,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "run_id"
+                }
+              },
+              "queryRef": "etl_run.run_id",
+              "nativeQueryRef": "run_id",
+              "displayName": "Run"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "started_at"
+                }
+              },
+              "queryRef": "etl_run.started_at",
+              "nativeQueryRef": "started_at",
+              "displayName": "Started"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "finished_at"
+                }
+              },
+              "queryRef": "etl_run.finished_at",
+              "nativeQueryRef": "finished_at",
+              "displayName": "Finished"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "etl_run.status",
+              "nativeQueryRef": "status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "forecast_rows"
+                }
+              },
+              "queryRef": "etl_run.forecast_rows",
+              "nativeQueryRef": "forecast_rows",
+              "displayName": "Forecast rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "clean_rows"
+                }
+              },
+              "queryRef": "etl_run.clean_rows",
+              "nativeQueryRef": "clean_rows",
+              "displayName": "Clean rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "actual_rows"
+                }
+              },
+              "queryRef": "etl_run.actual_rows",
+              "nativeQueryRef": "actual_rows",
+              "displayName": "Actual rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "kpi_passed"
+                }
+              },
+              "queryRef": "etl_run.kpi_passed",
+              "nativeQueryRef": "kpi_passed",
+              "displayName": "KPIs passed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "kpi_failed"
+                }
+              },
+              "queryRef": "etl_run.kpi_failed",
+              "nativeQueryRef": "kpi_failed",
+              "displayName": "KPIs failed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "etl_run"
+                    }
+                  },
+                  "Property": "error_message"
+                }
+              },
+              "queryRef": "etl_run.error_message",
+              "nativeQueryRef": "error_message",
+              "displayName": "Error"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pipeline runs'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

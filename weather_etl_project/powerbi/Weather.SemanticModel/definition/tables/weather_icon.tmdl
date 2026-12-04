@@ -1,0 +1,31 @@
+table weather_icon
+	lineageTag: 12bf4ce8-2f79-56f6-bfc6-33bf2def7ae2
+
+	column category
+		dataType: string
+		lineageTag: 3d26f2b5-c7cf-5ab4-8979-d870c7fe84a9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [category]
+
+	column svg
+		dataType: string
+		lineageTag: 432cebac-e093-517a-a1a1-ef602e140a34
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [svg]
+
+	partition weather_icon = calculated
+		mode: import
+		source =
+				DATATABLE ( "category", STRING, "svg", STRING,
+				    {
+				        { "Clear", "<circle cx='24' cy='24' r='12' fill='%23f2b63d'/>" },
+				        { "Partly Cloudy", "<circle cx='31' cy='17' r='9' fill='%23f2b63d'/><path d='M12 34a8 8 0 0 1 1-16 11 11 0 0 1 21-1 8.5 8.5 0 0 1 1 17z' fill='%23c9ced8'/>" },
+				        { "Rain", "<path d='M12 34a8 8 0 0 1 1-16 11 11 0 0 1 21-1 8.5 8.5 0 0 1 1 17z' fill='%23c9ced8'/><path d='M15 38l-3 7' stroke='%236fb7e8' stroke-width='3' stroke-linecap='round'/><path d='M24 38l-3 7' stroke='%236fb7e8' stroke-width='3' stroke-linecap='round'/><path d='M33 38l-3 7' stroke='%236fb7e8' stroke-width='3' stroke-linecap='round'/>" },
+				        { "Snow", "<path d='M12 34a8 8 0 0 1 1-16 11 11 0 0 1 21-1 8.5 8.5 0 0 1 1 17z' fill='%23c9ced8'/><circle cx='14' cy='42' r='2.4' fill='%23fff'/><circle cx='24' cy='42' r='2.4' fill='%23fff'/><circle cx='34' cy='42' r='2.4' fill='%23fff'/>" },
+				        { "Showers/Thunderstorm", "<path d='M12 34a8 8 0 0 1 1-16 11 11 0 0 1 21-1 8.5 8.5 0 0 1 1 17z' fill='%23c9ced8'/><path d='M25 30l-7 10h6l-3 8 10-12h-6l4-6z' fill='%23f2b63d'/>" },
+				        { "Fog", "<circle cx='24' cy='18' r='8' fill='%23f2b63d'/><path d='M10 30h28' stroke='%23c9ced8' stroke-width='3' stroke-linecap='round'/><path d='M10 37h28' stroke='%23c9ced8' stroke-width='3' stroke-linecap='round'/><path d='M10 44h28' stroke='%23c9ced8' stroke-width='3' stroke-linecap='round'/>" },
+				        { "Other", "<path d='M12 34a8 8 0 0 1 1-16 11 11 0 0 1 21-1 8.5 8.5 0 0 1 1 17z' fill='%23c9ced8'/>" }
+				    } )
+

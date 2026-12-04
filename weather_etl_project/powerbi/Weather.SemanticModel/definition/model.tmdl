@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table clean_weather_data
+ref table dim_city
+ref table dim_date
+ref table fact_forecast_accuracy
+ref table fact_model_accuracy
+ref table etl_run
+ref table current_weather
+ref table hourly_forecast
+ref table daily_extra
+ref table weather_icon
+ref table chart_metric
+ref table overview
+
+ref cultureInfo en-US
+

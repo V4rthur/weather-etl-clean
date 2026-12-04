@@ -1,63 +1,77 @@
-// Table name in the model: clean_weather_data. Create each as a separate measure.
+// Generated copy of the measures in Weather.SemanticModel (edit them in Power BI).
 
+// ---- table clean_weather_data ----
 Total Cities = DISTINCTCOUNT ( clean_weather_data[city] )
 
 Latest Tashkent Max Temp =
-VAR LastDate =
-    CALCULATE ( MAX ( clean_weather_data[forecast_date] ), clean_weather_data[city] = "Tashkent" )
-RETURN
-    CALCULATE (
-        MAX ( clean_weather_data[temp_max] ),
-        clean_weather_data[city] = "Tashkent",
-        clean_weather_data[forecast_date] = LastDate
-    )
+    VAR LatestDay = CALCULATE ( MAX ( clean_weather_data[forecast_date] ), dim_city[city] = "Tashkent" )
+    RETURN CALCULATE ( MAX ( clean_weather_data[temp_max] ), dim_city[city] = "Tashkent", clean_weather_data[forecast_date] = LatestDay )
 
 Latest Samarkand Max Temp =
-VAR LastDate =
-    CALCULATE ( MAX ( clean_weather_data[forecast_date] ), clean_weather_data[city] = "Samarkand" )
-RETURN
-    CALCULATE (
-        MAX ( clean_weather_data[temp_max] ),
-        clean_weather_data[city] = "Samarkand",
-        clean_weather_data[forecast_date] = LastDate
-    )
+    VAR LatestDay = CALCULATE ( MAX ( clean_weather_data[forecast_date] ), dim_city[city] = "Samarkand" )
+    RETURN CALCULATE ( MAX ( clean_weather_data[temp_max] ), dim_city[city] = "Samarkand", clean_weather_data[forecast_date] = LatestDay )
 
 Average Max Temperature = AVERAGE ( clean_weather_data[temp_max] )
 
-Hot Days Count =
-COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ) + 0
+Hot Days Count = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ) + 0
 
-Rainy Days Count =
-COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ) + 0
+Rainy Days Count = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ) + 0
 
 Last Refresh Date = FORMAT ( MAX ( clean_weather_data[loaded_at] ), "yyyy-mm-dd" )
 
-// For the bar chart
 Average Temperature = AVERAGE ( clean_weather_data[temp_avg] )
 
-// ---- Accuracy page (table fact_forecast_accuracy) ----
+Weather Days = COUNTROWS ( clean_weather_data )
+
+Top 5 Max Temp = IF ( MAX ( clean_weather_data[hot_rank] ) <= 5, MAX ( clean_weather_data[temp_max] ) )
+
+
+// ---- table dim_city ----
+City Latitude = MAX ( dim_city[latitude] )
+
+City Longitude = MAX ( dim_city[longitude] )
+
+
+// ---- table fact_forecast_accuracy ----
 MAE Max Temp = AVERAGEX ( fact_forecast_accuracy, ABS ( fact_forecast_accuracy[error_temp_max] ) )
 
 MAE Min Temp = AVERAGEX ( fact_forecast_accuracy, ABS ( fact_forecast_accuracy[error_temp_min] ) )
 
-// Positive = forecast too warm
 Bias Max Temp = AVERAGE ( fact_forecast_accuracy[error_temp_max] )
 
 Rain Hit Rate = AVERAGE ( fact_forecast_accuracy[rain_hit] )
 
 Scored Forecasts = COUNTROWS ( fact_forecast_accuracy ) + 0
 
-// ---- Pipeline health page (table etl_run) ----
+
+Accuracy Headline = IF ( [Scored Forecasts] = 0, "No saved forecast has been scored yet. Results appear after forecast dates pass and the pipeline runs again.", FORMAT ( [Scored Forecasts], "0" ) & " saved forecasts scored against what happened" )
+
+
+// ---- table fact_model_accuracy ----
+Model MAE Max Temp = CALCULATE ( AVERAGEX ( fact_model_accuracy, ABS ( fact_model_accuracy[error_temp_max] ) ), fact_model_accuracy[in_common_sample] = 1 )
+
+Model MAE Min Temp = CALCULATE ( AVERAGEX ( fact_model_accuracy, ABS ( fact_model_accuracy[error_temp_min] ) ), fact_model_accuracy[in_common_sample] = 1 )
+
+Model Bias Max Temp = CALCULATE ( AVERAGE ( fact_model_accuracy[error_temp_max] ), fact_model_accuracy[in_common_sample] = 1 )
+
+Model Rain Hit Rate = CALCULATE ( AVERAGE ( fact_model_accuracy[rain_hit] ), fact_model_accuracy[in_common_sample] = 1 )
+
+
+Model Headline =
+    VAR t = ADDCOLUMNS ( VALUES ( fact_model_accuracy[model_name] ), "@e", [Model MAE Max Temp] )
+    VAR f = FILTER ( t, NOT ISBLANK ( [@e] ) )
+    VAR best = TOPN ( 1, f, [@e], ASC )
+    RETURN IF ( ISEMPTY ( f ), "No comparable data for this selection", CONCATENATEX ( best, fact_model_accuracy[model_name], " and " ) & " has the lowest max temperature error (" & FORMAT ( MINX ( best, [@e] ), "0.00" ) & " °C)" )
+
+
+// ---- table etl_run ----
 Last Run Status =
-VAR LastId = MAX ( etl_run[run_id] )
-RETURN CALCULATE ( SELECTEDVALUE ( etl_run[status] ), etl_run[run_id] = LastId )
+    VAR LastId = MAX ( etl_run[run_id] )
+    RETURN CALCULATE ( SELECTEDVALUE ( etl_run[status] ), etl_run[run_id] = LastId )
 
-Success Rate =
-DIVIDE ( CALCULATE ( COUNTROWS ( etl_run ), etl_run[status] = "OK" ) + 0, COUNTROWS ( etl_run ) )
+Success Rate = DIVIDE ( CALCULATE ( COUNTROWS ( etl_run ), etl_run[status] = "OK" ) + 0, COUNTROWS ( etl_run ) )
 
-// ---- Model comparison page (table fact_model_accuracy, filtered to in_common_sample = 1) ----
-Model MAE Max Temp = AVERAGEX ( fact_model_accuracy, ABS ( fact_model_accuracy[error_temp_max] ) )
 
-Model Bias Max Temp = AVERAGE ( fact_model_accuracy[error_temp_max] )
-
-Model Rain Hit Rate = AVERAGE ( fact_model_accuracy[rain_hit] )
+// ---- table overview ----
+// The Overview page measures build SVG cards and are long; read them in
+// Weather.SemanticModel/definition/tables/overview.tmdl

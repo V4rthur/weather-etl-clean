@@ -1,0 +1,55 @@
+table current_weather
+	lineageTag: 31ace75d-7a08-578e-bb3d-46bab3d5ddd4
+
+	column city
+		dataType: string
+		lineageTag: 6c3b0ff8-9d50-5716-a0dd-bd1f0bc7b0a9
+		summarizeBy: none
+		sourceColumn: city
+
+	column observed_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 170a2428-2d38-5c29-ab0a-b2ec410ffe73
+		summarizeBy: none
+		sourceColumn: observed_at
+
+	column temperature
+		dataType: double
+		lineageTag: f92108d8-d761-5059-805b-3922d7a02d0b
+		summarizeBy: none
+		sourceColumn: temperature
+
+	column apparent
+		dataType: double
+		lineageTag: 66fc433e-5502-59c8-b7fe-4079031c8af2
+		summarizeBy: none
+		sourceColumn: apparent
+
+	column humidity
+		dataType: double
+		lineageTag: ee89ec64-daf0-52d5-aea1-f560399c4af6
+		summarizeBy: none
+		sourceColumn: humidity
+
+	column pressure
+		dataType: double
+		lineageTag: c871fdff-9b72-55b2-9a6b-0b292411cef9
+		summarizeBy: none
+		sourceColumn: pressure
+
+	column weather_category
+		dataType: string
+		lineageTag: e8a17e75-92a8-5bbf-8ee4-6e9ce6cd231b
+		summarizeBy: none
+		sourceColumn: weather_category
+
+	partition current_weather = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="current_weather"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "forecast10",
+  "position": {
+    "x": 668,
+    "y": 181,
+    "z": 10,
+    "width": 596,
+    "height": 523,
+    "tabOrder": 10
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "city"
+                }
+              },
+              "queryRef": "clean_weather_data.city",
+              "nativeQueryRef": "city"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "forecast_date"
+                }
+              },
+              "queryRef": "clean_weather_data.forecast_date",
+              "nativeQueryRef": "forecast_date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "temp_max"
+                }
+              },
+              "queryRef": "clean_weather_data.temp_max",
+              "nativeQueryRef": "temp_max"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "temp_min"
+                }
+              },
+              "queryRef": "clean_weather_data.temp_min",
+              "nativeQueryRef": "temp_min"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "precipitation"
+                }
+              },
+              "queryRef": "clean_weather_data.precipitation",
+              "nativeQueryRef": "precipitation"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "weather_category"
+                }
+              },
+              "queryRef": "clean_weather_data.weather_category",
+              "nativeQueryRef": "weather_category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "comfort_level"
+                }
+              },
+              "queryRef": "clean_weather_data.comfort_level",
+              "nativeQueryRef": "comfort_level"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Daily forecast'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

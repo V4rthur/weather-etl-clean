@@ -70,7 +70,7 @@ def init_db():
         conn.close()
     conn = get_connection(autocommit=True)
     try:
-        for name in ("create_raw_table.sql", "create_clean_table.sql", "upgrade.sql", "models.sql"):
+        for name in ("create_raw_table.sql", "create_clean_table.sql", "upgrade.sql", "models.sql", "extras.sql"):
             conn.execute((SQL_DIR / name).read_text(encoding="utf-8"))
     finally:
         conn.close()

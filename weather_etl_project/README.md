@@ -56,6 +56,11 @@ Read the results with care:
 - ICON has no 7-day lead, so day 7 is outside the common sample.
 - These are separate from `fact_forecast_accuracy`, which scores the forecasts this pipeline saved itself.
 
+## Extra data for the Overview page
+`extras.py` loads current conditions, the hourly forecast, UV, sunrise and sunset into `raw_extra_response`
+(append-only) and `current_weather`, `hourly_forecast`, `daily_extra` (latest load only). It runs at the end of the
+pipeline and is skipped with `--offline`.
+
 ## Setup
 Needs SQL Server on this machine (Windows authentication) and "ODBC Driver 17 for SQL Server".
 ```powershell

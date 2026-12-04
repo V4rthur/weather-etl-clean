@@ -1,0 +1,137 @@
+table fact_model_accuracy
+	lineageTag: 5fd78eaa-7dac-56d0-95f5-868b86f1742c
+
+	measure 'Model MAE Max Temp' = CALCULATE ( AVERAGEX ( fact_model_accuracy, ABS ( fact_model_accuracy[error_temp_max] ) ), fact_model_accuracy[in_common_sample] = 1 )
+		formatString: 0.00
+		lineageTag: a8a45eb3-041d-57d8-8b7b-75941a444921
+
+	measure 'Model MAE Min Temp' = CALCULATE ( AVERAGEX ( fact_model_accuracy, ABS ( fact_model_accuracy[error_temp_min] ) ), fact_model_accuracy[in_common_sample] = 1 )
+		formatString: 0.00
+		lineageTag: 6002d830-5665-5ba4-9b4d-13d52ef1e0fb
+
+	measure 'Model Bias Max Temp' = CALCULATE ( AVERAGE ( fact_model_accuracy[error_temp_max] ), fact_model_accuracy[in_common_sample] = 1 )
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 2b6e35d4-039f-5ab0-915d-8fe855126f94
+
+	measure 'Model Rain Hit Rate' = CALCULATE ( AVERAGE ( fact_model_accuracy[rain_hit] ), fact_model_accuracy[in_common_sample] = 1 )
+		formatString: 0%
+		lineageTag: dee56b25-5aab-52e6-b927-0c63bb5837da
+
+	measure 'Model Headline' =
+			VAR t = ADDCOLUMNS ( VALUES ( fact_model_accuracy[model_name] ), "@e", [Model MAE Max Temp] )
+			VAR f = FILTER ( t, NOT ISBLANK ( [@e] ) )
+			VAR best = TOPN ( 1, f, [@e], ASC )
+			RETURN IF ( ISEMPTY ( f ), "No comparable data for this selection", CONCATENATEX ( best, fact_model_accuracy[model_name], " and " ) & " has the lowest max temperature error (" & FORMAT ( MINX ( best, [@e] ), "0.00" ) & " °C)" )
+		lineageTag: e10557df-780b-4783-a540-31095fea9e35
+
+	column city
+		dataType: string
+		lineageTag: 37dad6ea-c87e-5265-8ac8-3f43b595f2e2
+		summarizeBy: none
+		sourceColumn: city
+
+	column model
+		dataType: string
+		lineageTag: d724bd9a-3fe2-522c-9573-cdb22197694e
+		summarizeBy: none
+		sourceColumn: model
+
+	column forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 22eaa330-2934-577e-8008-45c951278946
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+	column days_ahead
+		dataType: int64
+		lineageTag: e0ec7ac8-5c4b-5d6f-8cf4-5f9ea8eb2b30
+		summarizeBy: none
+		sourceColumn: days_ahead
+
+	column forecast_temp_max
+		dataType: double
+		lineageTag: d0a883c6-39cf-5d14-b74f-0e5f2da622bd
+		summarizeBy: none
+		sourceColumn: forecast_temp_max
+
+	column actual_temp_max
+		dataType: double
+		lineageTag: c9f1716a-7fc4-53eb-acd1-24ddaac7e796
+		summarizeBy: none
+		sourceColumn: actual_temp_max
+
+	column error_temp_max
+		dataType: double
+		lineageTag: 42055284-9229-549f-b743-bf05975522a2
+		summarizeBy: none
+		sourceColumn: error_temp_max
+
+	column forecast_temp_min
+		dataType: double
+		lineageTag: 99d9f714-abea-5fb0-8c5a-91bd1fef239d
+		summarizeBy: none
+		sourceColumn: forecast_temp_min
+
+	column actual_temp_min
+		dataType: double
+		lineageTag: 2cbe5625-38e4-508d-a8ae-4ec86aa02ad0
+		summarizeBy: none
+		sourceColumn: actual_temp_min
+
+	column error_temp_min
+		dataType: double
+		lineageTag: 2c7b58e0-27aa-57d4-aa55-8a5672f5c138
+		summarizeBy: none
+		sourceColumn: error_temp_min
+
+	column reanalysis_error_temp_max
+		dataType: double
+		lineageTag: f96f8598-7595-51b2-99cf-f35a2bc6cda7
+		summarizeBy: none
+		sourceColumn: reanalysis_error_temp_max
+
+	column reanalysis_error_temp_min
+		dataType: double
+		lineageTag: ac0e22b2-5bd8-541d-b7de-e23e2fcc8a8c
+		summarizeBy: none
+		sourceColumn: reanalysis_error_temp_min
+
+	column forecast_precipitation
+		dataType: double
+		lineageTag: 3c395f39-22c3-5a43-a59f-5e4167d52f11
+		summarizeBy: none
+		sourceColumn: forecast_precipitation
+
+	column actual_precipitation
+		dataType: double
+		lineageTag: 07800e73-7c68-55cb-9407-a3dc73051310
+		summarizeBy: none
+		sourceColumn: actual_precipitation
+
+	column rain_hit
+		dataType: int64
+		lineageTag: e4ebfdaa-dda7-508f-aa08-71a5979b109a
+		summarizeBy: none
+		sourceColumn: rain_hit
+
+	column in_common_sample
+		dataType: int64
+		lineageTag: 145e4451-16ae-5452-8351-f51a5caa289c
+		summarizeBy: none
+		sourceColumn: in_common_sample
+
+	column model_name = SWITCH ( fact_model_accuracy[model], "ecmwf_ifs025", "ECMWF", "gfs_seamless", "GFS", "icon_seamless", "ICON", fact_model_accuracy[model] )
+		dataType: string
+		lineageTag: 7ac9f83c-bbf0-4150-ade2-62d1611b4695
+		summarizeBy: none
+
+	partition fact_model_accuracy = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="fact_model_accuracy"]}[Data]
+				in
+				    Data
+

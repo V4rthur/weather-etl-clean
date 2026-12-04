@@ -1,0 +1,43 @@
+table hourly_forecast
+	lineageTag: 926defb3-551c-5cda-801c-3a670b28fd4d
+
+	column city
+		dataType: string
+		lineageTag: 71092e3d-016c-585e-8f05-fce36f178608
+		summarizeBy: none
+		sourceColumn: city
+
+	column forecast_time
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: ef3d6206-7adb-54dd-b75a-08982a0a6e5c
+		summarizeBy: none
+		sourceColumn: forecast_time
+
+	column temperature
+		dataType: double
+		lineageTag: c15c427d-24b9-5052-9cb1-67b72a0e6d5d
+		summarizeBy: none
+		sourceColumn: temperature
+
+	column rain_probability
+		dataType: double
+		lineageTag: 07f6bfa7-599f-5bd5-a93c-eefe30b25e24
+		summarizeBy: none
+		sourceColumn: rain_probability
+
+	column weather_category
+		dataType: string
+		lineageTag: a88684b1-c186-5f69-9490-88008876f875
+		summarizeBy: none
+		sourceColumn: weather_category
+
+	partition hourly_forecast = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="hourly_forecast"]}[Data]
+				in
+				    Data
+

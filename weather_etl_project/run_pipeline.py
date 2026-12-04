@@ -6,6 +6,7 @@ import sys
 
 import config
 import extract_to_raw
+import extras
 import kpi_verification
 import model_accuracy
 import stations
@@ -40,6 +41,7 @@ def main(offline=False):
         if not offline:
             model_accuracy.run(run_id=run_id)
             stations.run(run_id=run_id)
+            extras.run(run_id=run_id)
         status = "KPI_FAIL" if stats["kpi_failed"] else "OK"
     except Exception as error:
         log.exception("pipeline failed")

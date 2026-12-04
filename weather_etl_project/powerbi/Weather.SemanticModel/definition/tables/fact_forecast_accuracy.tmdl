@@ -1,0 +1,127 @@
+table fact_forecast_accuracy
+	lineageTag: bb289c1a-5032-5b41-98ab-cf06e987c387
+
+	measure 'MAE Max Temp' = AVERAGEX ( fact_forecast_accuracy, ABS ( fact_forecast_accuracy[error_temp_max] ) )
+		formatString: 0.00
+		lineageTag: 4510e4eb-0824-5a69-a545-119d99cdbf31
+
+	measure 'MAE Min Temp' = AVERAGEX ( fact_forecast_accuracy, ABS ( fact_forecast_accuracy[error_temp_min] ) )
+		formatString: 0.00
+		lineageTag: 06b71b3f-5bd1-5215-a85d-cb926fa18368
+
+	measure 'Bias Max Temp' = AVERAGE ( fact_forecast_accuracy[error_temp_max] )
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 472bc417-b686-5d92-8aef-3b9bf265d10c
+
+	measure 'Rain Hit Rate' = AVERAGE ( fact_forecast_accuracy[rain_hit] )
+		formatString: 0%
+		lineageTag: f5cb5340-5971-5455-afbe-c1b1b7dd87b2
+
+	measure 'Scored Forecasts' = COUNTROWS ( fact_forecast_accuracy ) + 0
+		formatString: 0
+		lineageTag: a69a32db-839e-5793-a06c-88db3f78cd53
+
+	measure 'Accuracy Headline' = IF ( [Scored Forecasts] = 0, "No saved forecast has been scored yet. Results appear after forecast dates pass and the pipeline runs again.", FORMAT ( [Scored Forecasts], "0" ) & " saved forecasts scored against what happened" )
+		lineageTag: ce47a154-131e-46e0-a249-eac6b7e0c5a9
+
+	column city
+		dataType: string
+		lineageTag: 7e508fbd-9489-5b83-96dd-b3eb291d388b
+		summarizeBy: none
+		sourceColumn: city
+
+	column forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f5545de2-88d5-5d50-9142-96e56a6c7987
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+	column issue_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 192fa38d-89d4-596c-9a3d-0198860f2b85
+		summarizeBy: none
+		sourceColumn: issue_date
+
+	column days_ahead
+		dataType: int64
+		lineageTag: 1947a578-0918-5d0d-92d5-34ef3b755413
+		summarizeBy: none
+		sourceColumn: days_ahead
+
+	column forecast_temp_max
+		dataType: double
+		lineageTag: 8fed1dad-7391-53e6-8d73-a7e4abe453f7
+		summarizeBy: none
+		sourceColumn: forecast_temp_max
+
+	column actual_temp_max
+		dataType: double
+		lineageTag: 8476ccb7-a0ed-5ff0-8eb3-306a60705a5d
+		summarizeBy: none
+		sourceColumn: actual_temp_max
+
+	column error_temp_max
+		dataType: double
+		lineageTag: 18ddcc3e-818a-50eb-96f7-b2a271094abf
+		summarizeBy: none
+		sourceColumn: error_temp_max
+
+	column forecast_temp_min
+		dataType: double
+		lineageTag: 848c3920-f0ae-5a85-b6fa-d87db93e03bf
+		summarizeBy: none
+		sourceColumn: forecast_temp_min
+
+	column actual_temp_min
+		dataType: double
+		lineageTag: a44684ce-4b47-565c-afc1-1b4c58e7757a
+		summarizeBy: none
+		sourceColumn: actual_temp_min
+
+	column error_temp_min
+		dataType: double
+		lineageTag: 703ae1b1-cf0f-5ef2-91a6-be8c75d101de
+		summarizeBy: none
+		sourceColumn: error_temp_min
+
+	column reanalysis_error_temp_max
+		dataType: double
+		lineageTag: a1d567b2-90fd-5af5-aff2-96ffd252ac4d
+		summarizeBy: none
+		sourceColumn: reanalysis_error_temp_max
+
+	column reanalysis_error_temp_min
+		dataType: double
+		lineageTag: c682ee28-f884-5571-b142-cb7ca367f19a
+		summarizeBy: none
+		sourceColumn: reanalysis_error_temp_min
+
+	column forecast_precipitation
+		dataType: double
+		lineageTag: fbfe2362-ed61-5703-b7de-f8da352b73ee
+		summarizeBy: none
+		sourceColumn: forecast_precipitation
+
+	column actual_precipitation
+		dataType: double
+		lineageTag: 3c018831-9d40-5100-92fd-4ebb0ff66fa7
+		summarizeBy: none
+		sourceColumn: actual_precipitation
+
+	column rain_hit
+		dataType: int64
+		lineageTag: 1e82d651-df22-54e1-8137-eec2b8125250
+		summarizeBy: none
+		sourceColumn: rain_hit
+
+	partition fact_forecast_accuracy = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="fact_forecast_accuracy"]}[Data]
+				in
+				    Data
+

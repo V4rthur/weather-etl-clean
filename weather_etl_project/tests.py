@@ -4,6 +4,7 @@ import unittest
 import pandas as pd
 
 import config
+import extras
 import extract_to_raw as ex
 import kpi_verification as kpi
 import model_accuracy as ma
@@ -158,6 +159,43 @@ class ModelTests(unittest.TestCase):
             conn.rollback()
             conn.close()
         self.assertEqual([tuple(r) for r in rows], [(1, 3, 3, 3.0, 2.0), (2, 0, 1, 3.0, 2.0)])
+
+
+def extra_payload():
+    return {"current": {"time": "2026-01-01T10:15", "temperature_2m": 3.0, "apparent_temperature": 1.0,
+                        "relative_humidity_2m": 80, "surface_pressure": 960.0, "weathercode": 71},
+            "hourly": {"time": ["2026-01-01T00:00", "2026-01-01T01:00"], "temperature_2m": [1.0, None],
+                       "precipitation_probability": [10, None], "weathercode": [0, 61]},
+            "daily": {"time": ["2026-01-01"], "uv_index_max": [1.5], "sunrise": ["2026-01-01T07:50"],
+                      "sunset": ["2026-01-01T17:05"], "precipitation_probability_max": [40]}}
+
+
+class ExtrasTests(unittest.TestCase):
+    def test_parse_gives_rows_for_all_three_tables(self):
+        rows = extras.parse("Tashkent", extra_payload())
+        self.assertEqual([len(rows[t]) for t in extras.TABLES], [1, 2, 1])
+        self.assertEqual(rows["current_weather"][0][-1], "Snow")
+        self.assertIsNone(rows["hourly_forecast"][1][2])
+
+    def test_unequal_lists_raise(self):
+        payload = extra_payload()
+        payload["hourly"]["weathercode"].pop()
+        with self.assertRaises(ValueError):
+            extras.parse("Tashkent", payload)
+
+    def test_store_replaces_the_snapshot(self):
+        config.init_db()
+        conn = config.get_connection()
+        try:
+            cursor = conn.cursor()
+            rows = extras.parse("Testville", extra_payload())
+            extras.store(cursor, [("Testville", config.tashkent_now(), "{}", None)], rows)
+            extras.store(cursor, [("Testville", config.tashkent_now(), "{}", None)], rows)
+            cursor.execute("SELECT COUNT(*) FROM dbo.hourly_forecast")
+            self.assertEqual(cursor.fetchone()[0], 2)
+        finally:
+            conn.rollback()
+            conn.close()
 
 
 class KpiTests(unittest.TestCase):
