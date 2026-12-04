@@ -1,0 +1,192 @@
+table overview
+	lineageTag: ce623852-da05-591b-98b6-09b8cce5a507
+
+	measure 'Overview City' = SELECTEDVALUE ( dim_city[city], "Tashkent" )
+		lineageTag: 9c3ca0ef-e51e-54e2-844d-70d608e6f9d8
+
+	measure 'Overview Today' =
+			VAR Moment = MAXX ( ALL ( current_weather ), current_weather[observed_at] )
+			RETURN DATE ( YEAR ( Moment ), MONTH ( Moment ), DAY ( Moment ) )
+		formatString: yyyy-mm-dd
+		lineageTag: 693bdce6-c0f6-5cfb-aa1c-f0c35ab95da9
+
+	measure 'Overview Date' =
+			VAR Picked = SELECTEDVALUE ( dim_date[date] )
+			VAR TodayDate = [Overview Today]
+			RETURN IF ( NOT ISBLANK ( Picked ) && Picked >= TodayDate, Picked, TodayDate )
+		formatString: yyyy-mm-dd
+		lineageTag: a734c593-50ad-5d59-98e9-802142ec5dc3
+
+	measure 'Hero Card' =
+			VAR C = [Overview City]
+			VAR D = [Overview Date]
+			VAR IsNow = D = [Overview Today]
+			VAR DayRow = FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] = D )
+			VAR Cur = FILTER ( ALL ( current_weather ), current_weather[city] = C )
+			VAR Cat = IF ( IsNow, MAXX ( Cur, current_weather[weather_category] ), MAXX ( DayRow, clean_weather_data[weather_category] ) )
+			VAR Temp = IF ( IsNow, MAXX ( Cur, current_weather[temperature] ), MAXX ( DayRow, clean_weather_data[temp_max] ) )
+			VAR FromTime = IF ( IsNow, MAXX ( Cur, current_weather[observed_at] ), D - 1 / 24 )
+			VAR Hours =
+			    TOPN ( 12, FILTER ( ALL ( hourly_forecast ), hourly_forecast[city] = C && hourly_forecast[forecast_time] > FromTime
+			        && MOD ( HOUR ( hourly_forecast[forecast_time] ), 2 ) = 0 ), hourly_forecast[forecast_time], ASC )
+			VAR Pills =
+			    CONCATENATEX ( Hours,
+			        VAR Moment = hourly_forecast[forecast_time]
+			        VAR I = COUNTROWS ( FILTER ( Hours, hourly_forecast[forecast_time] < Moment ) ) + 0
+			        VAR X = 16 + I * 49
+			        RETURN "<rect x='" & X & "' y='140' width='45' height='80' rx='12' fill='%23cde9ee'/>"
+			            & "<text x='" & X + 22 & "' y='157' font-size='11' fill='%2317181d' text-anchor='middle'>" & FORMAT ( Moment, "HH:nn" ) & "</text>"
+			            & "<g transform='translate(" & X + 10 & ",161) scale(0.52)'>" & SUBSTITUTE ( SUBSTITUTE ( LOOKUPVALUE ( weather_icon[svg], weather_icon[category], hourly_forecast[weather_category] ), "%23c9ced8", "%236b7280" ), "%23fff'", "%2317181d'" ) & "</g>"
+			            & "<text x='" & X + 22 & "' y='209' font-size='14' fill='%2317181d' text-anchor='middle' font-weight='600'>" & FORMAT ( ROUND ( hourly_forecast[temperature], 0 ), "0" ) & "°" & "</text>",
+			        "", hourly_forecast[forecast_time], ASC )
+			RETURN
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='616' height='232' viewBox='0 0 616 232' font-family='Segoe UI' fill='%23f1f3f5'><rect width='616' height='232' rx='14' fill='%2325262e'/>"
+			    & "<g transform='translate(18,16) scale(2)'>" & LOOKUPVALUE ( weather_icon[svg], weather_icon[category], Cat ) & "</g>"
+			    & "<text x='130' y='88' font-size='68' fill='%23f1f3f5' font-weight='300'>" & FORMAT ( ROUND ( Temp, 0 ), "0" ) & "°" & "</text>"
+			    & "<text x='298' y='46' font-size='28' fill='%23f1f3f5' font-weight='600'>" & C & "</text>"
+			    & "<text x='298' y='72' font-size='15' fill='%23f1f3f5' >" & Cat & "</text>"
+			    & "<text x='298' y='96' font-size='13' fill='%23a3a8b4' >" & FORMAT ( D, "ddd, d MMM" ) & IF ( IsNow, " · now", " · day high" ) & " · low " & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_min] ), 0 ), "0" ) & "°" & " · " & MAXX ( DayRow, clean_weather_data[comfort_level] ) & "</text>"
+			    & "<text x='16' y='130' font-size='12' fill='%23a3a8b4' >" & IF ( IsNow, "Next 24 hours", "Hour by hour" ) & "</text>"
+			    & Pills & "</svg>"
+		lineageTag: c3a4eae3-b75c-5e59-ac68-a29021905b79
+		dataCategory: ImageUrl
+
+	measure 'Metric Tiles' =
+			VAR C = [Overview City]
+			VAR D = [Overview Date]
+			VAR DayRow = FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] = D )
+			VAR Cur = FILTER ( ALL ( current_weather ), current_weather[city] = C )
+			VAR Sky = FILTER ( ALL ( daily_extra ), daily_extra[city] = C && daily_extra[forecast_date] = D )
+			RETURN
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='384' height='232' viewBox='0 0 384 232' font-family='Segoe UI' fill='%23f1f3f5'>"
+			    & "<rect x='0' y='0' width='122' height='112' rx='12' fill='%2325262e'/>"
+			    & "<text x='12' y='24' font-size='12' fill='%23a3a8b4' >" & "Max wind" & "</text>"
+			    & "<text x='12' y='66' font-size='26' fill='%23f1f3f5' >" & FORMAT ( MAXX ( DayRow, clean_weather_data[windspeed_max] ), "0" ) & "</text>"
+			    & "<text x='12' y='94' font-size='11' fill='%23a3a8b4' >" & "km/h" & "</text>"
+			    & "<rect x='131' y='0' width='122' height='112' rx='12' fill='%2325262e'/>"
+			    & "<text x='143' y='24' font-size='12' fill='%23a3a8b4' >" & "Precipitation" & "</text>"
+			    & "<text x='143' y='66' font-size='26' fill='%23f1f3f5' >" & FORMAT ( MAXX ( DayRow, clean_weather_data[precipitation] ), "0.0" ) & "</text>"
+			    & "<text x='143' y='94' font-size='11' fill='%23a3a8b4' >" & "mm · chance " & FORMAT ( MAXX ( Sky, daily_extra[rain_probability] ), "0" ) & "%25" & "</text>"
+			    & "<rect x='262' y='0' width='122' height='112' rx='12' fill='%2325262e'/>"
+			    & "<text x='274' y='24' font-size='12' fill='%23a3a8b4' >" & "Daily range" & "</text>"
+			    & "<text x='274' y='66' font-size='26' fill='%23f1f3f5' >" & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_range] ), 0 ), "0" ) & "°" & "</text>"
+			    & "<text x='274' y='94' font-size='11' fill='%23a3a8b4' >" & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_max] ), 0 ), "0" ) & "°" & " / " & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_min] ), 0 ), "0" ) & "°" & "</text>"
+			    & "<rect x='0' y='120' width='122' height='112' rx='12' fill='%2325262e'/>"
+			    & "<text x='12' y='144' font-size='12' fill='%23a3a8b4' >" & "Humidity" & "</text>"
+			    & "<text x='12' y='186' font-size='26' fill='%23f1f3f5' >" & FORMAT ( MAXX ( Cur, current_weather[humidity] ), "0" ) & "%25" & "</text>"
+			    & "<text x='12' y='214' font-size='11' fill='%23a3a8b4' >" & "now" & "</text>"
+			    & "<rect x='131' y='120' width='122' height='112' rx='12' fill='%2325262e'/>"
+			    & "<text x='143' y='144' font-size='12' fill='%23a3a8b4' >" & "Pressure" & "</text>"
+			    & "<text x='143' y='186' font-size='26' fill='%23f1f3f5' >" & FORMAT ( MAXX ( Cur, current_weather[pressure] ), "0" ) & "</text>"
+			    & "<text x='143' y='214' font-size='11' fill='%23a3a8b4' >" & "hPa at surface, now" & "</text>"
+			    & "<rect x='262' y='120' width='122' height='112' rx='12' fill='%2325262e'/>"
+			    & "<text x='274' y='144' font-size='12' fill='%23a3a8b4' >" & "Sunrise" & "</text>"
+			    & "<text x='274' y='186' font-size='26' fill='%23f1f3f5' >" & FORMAT ( MAXX ( Sky, daily_extra[sunrise] ), "HH:nn" ) & "</text>"
+			    & "<text x='274' y='214' font-size='11' fill='%23a3a8b4' >" & "sunset " & FORMAT ( MAXX ( Sky, daily_extra[sunset] ), "HH:nn" ) & " · UV " & FORMAT ( MAXX ( Sky, daily_extra[uv_max] ), "0.0" ) & "</text>"
+			    & "</svg>"
+		lineageTag: b9ea1fe1-c218-5565-9af5-555b2bdd4e58
+		dataCategory: ImageUrl
+
+	measure 'City Card' =
+			VAR C = SELECTEDVALUE ( dim_city[city] )
+			VAR D = [Overview Date]
+			VAR DayRow = FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] = D )
+			RETURN
+			IF ( NOT ISBLANK ( C ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='86' viewBox='0 0 220 86' font-family='Segoe UI' fill='%23f1f3f5'><rect width='220' height='86' rx='12' fill='%2325262e'/>"
+			    & "<g transform='translate(10,19)'>" & LOOKUPVALUE ( weather_icon[svg], weather_icon[category], MAXX ( DayRow, clean_weather_data[weather_category] ) ) & "</g>"
+			    & "<text x='66' y='40' font-size='15' fill='%23f1f3f5' font-weight='600'>" & C & "</text>"
+			    & "<text x='66' y='62' font-size='11' fill='%23a3a8b4' >" & SUBSTITUTE ( MAXX ( DayRow, clean_weather_data[weather_category] ), "Showers/Thunderstorm", "Showers" ) & "</text>"
+			    & "<text x='208' y='40' font-size='16' fill='%23f1f3f5' text-anchor='end' font-weight='600'>" & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_max] ), 0 ), "0" ) & "°" & "</text>"
+			    & "<text x='208' y='62' font-size='12' fill='%23a3a8b4' text-anchor='end'>" & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_min] ), 0 ), "0" ) & "°" & "</text>"
+			    & "</svg>" )
+		lineageTag: a4081903-65d4-5165-9bf3-6d0a1b78ff59
+		dataCategory: ImageUrl
+
+	measure 'Day Card' =
+			VAR C = [Overview City]
+			VAR D = SELECTEDVALUE ( dim_date[date] )
+			VAR DayRow = FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] = D )
+			RETURN
+			IF ( D >= [Overview Today] && NOT ISEMPTY ( DayRow ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='78' height='138' viewBox='0 0 78 138' font-family='Segoe UI' fill='%23f1f3f5'><rect width='78' height='138' rx='12' fill='%2325262e'/>"
+			    & "<text x='39' y='22' font-size='13' fill='%23f1f3f5' text-anchor='middle'>" & FORMAT ( D, "ddd d" ) & "</text>"
+			    & "<g transform='translate(19,28) scale(0.84)'>" & LOOKUPVALUE ( weather_icon[svg], weather_icon[category], MAXX ( DayRow, clean_weather_data[weather_category] ) ) & "</g>"
+			    & "<text x='39' y='90' font-size='20' fill='%23f1f3f5' text-anchor='middle' font-weight='600'>" & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_max] ), 0 ), "0" ) & "°" & "</text>"
+			    & "<text x='39' y='108' font-size='13' fill='%23a3a8b4' text-anchor='middle'>" & FORMAT ( ROUND ( MAXX ( DayRow, clean_weather_data[temp_min] ), 0 ), "0" ) & "°" & "</text>"
+			    & "<text x='39' y='128' font-size='10' fill='%237fc4d2' text-anchor='middle'>" & FORMAT ( MAXX ( DayRow, clean_weather_data[precipitation] ), "0.0" ) & " mm" & "</text>"
+			    & "</svg>" )
+		lineageTag: f5092939-81f5-5220-9c46-ba7fc1199871
+		dataCategory: ImageUrl
+
+	measure 'City Comparison' =
+			VAR Picked = [Overview City]
+			VAR TodayDate = [Overview Today]
+			VAR Stats =
+			    ADDCOLUMNS ( ALL ( dim_city[city] ),
+			        "@lo", VAR C = dim_city[city] RETURN MINX ( FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] >= TodayDate ), clean_weather_data[temp_min] ),
+			        "@hi", VAR C = dim_city[city] RETURN MAXX ( FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] >= TodayDate ), clean_weather_data[temp_max] ),
+			        "@avg", VAR C = dim_city[city] RETURN AVERAGEX ( FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] >= TodayDate ), clean_weather_data[temp_avg] ) )
+			VAR Low = MINX ( Stats, [@lo] )
+			VAR Scale = DIVIDE ( 220, MAXX ( Stats, [@hi] ) - Low )
+			VAR Bars =
+			    CONCATENATEX ( Stats,
+			        VAR Mean = [@avg]
+			        VAR Y = 36 + 25 * ( COUNTROWS ( FILTER ( Stats, [@avg] > Mean ) ) + 0 )
+			        VAR X1 = 108 + ( [@lo] - Low ) * Scale
+			        VAR X2 = 108 + ( [@hi] - Low ) * Scale
+			        VAR Mark = 108 + ( Mean - Low ) * Scale
+			        RETURN "<text x='12' y='" & Y + 11 & "' font-size='12' fill='%23f1f3f5' font-weight='" & IF ( dim_city[city] = Picked, 700, 400 ) & "'>" & dim_city[city] & "</text>"
+			            & "<rect x='" & X1 & "' y='" & Y + 3 & "' width='" & X2 - X1 & "' height='9' rx='4' fill='" & IF ( dim_city[city] = Picked, "%23cde9ee", "%234f7f8a" ) & "'/>"
+			            & "<rect x='" & Mark - 1 & "' y='" & Y & "' width='3' height='15' fill='%23f2b63d'/>"
+			            & "<text x='" & X1 - 5 & "' y='" & Y + 11 & "' font-size='11' fill='%23a3a8b4' text-anchor='end'>" & FORMAT ( ROUND ( [@lo], 0 ), "0" ) & "°" & "</text>"
+			            & "<text x='" & X2 + 5 & "' y='" & Y + 11 & "' font-size='11' fill='%23f1f3f5' >" & FORMAT ( ROUND ( [@hi], 0 ), "0" ) & "°" & "</text>" )
+			RETURN
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='384' height='188' viewBox='0 0 384 188' font-family='Segoe UI' fill='%23f1f3f5'><rect width='384' height='188' rx='12' fill='%2325262e'/>"
+			    & "<text x='12' y='22' font-size='13' fill='%23a3a8b4' >" & "Cities compared, next 7 days (mark = average)" & "</text>"
+			    & Bars & "</svg>"
+		lineageTag: 6ede7ecf-bc6a-5263-be65-4432153d8e07
+		dataCategory: ImageUrl
+
+	measure 'Chart High' =
+			VAR C = [Overview City]
+			VAR D = SELECTEDVALUE ( dim_date[date] )
+			VAR DayRow = FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] = D )
+			RETURN
+			IF ( D >= [Overview Today],
+			    SWITCH ( SELECTEDVALUE ( chart_metric[metric], "Temperature" ),
+			        "Temperature", MAXX ( DayRow, clean_weather_data[temp_max] ),
+			        "Precipitation", MAXX ( DayRow, clean_weather_data[precipitation] ),
+			        MAXX ( DayRow, clean_weather_data[windspeed_max] ) ) )
+		formatString: 0.#
+		lineageTag: 908665ae-d725-5fed-8bd0-847dfba86aa7
+
+	measure 'Chart Low' =
+			VAR C = [Overview City]
+			VAR D = SELECTEDVALUE ( dim_date[date] )
+			VAR DayRow = FILTER ( ALL ( clean_weather_data ), clean_weather_data[city] = C && clean_weather_data[forecast_date] = D )
+			RETURN
+			IF ( D >= [Overview Today],
+			    SWITCH ( SELECTEDVALUE ( chart_metric[metric], "Temperature" ),
+			        "Temperature", MAXX ( DayRow, clean_weather_data[temp_min] ) ) )
+		formatString: 0.#
+		lineageTag: 697ee0cd-cdda-5ed1-9493-bb7c7187245a
+
+	measure 'Chart Title' =
+			[Overview City] & " · " & SWITCH ( SELECTEDVALUE ( chart_metric[metric], "Temperature" ),
+			    "Temperature", "temperature °C (solid max, dashed min)",
+			    "Precipitation", "precipitation, mm", "max wind, km/h" )
+		lineageTag: c398db39-7c3a-504d-86e1-dbe0a824e6ef
+
+	column v
+		dataType: int64
+		isHidden
+		lineageTag: 02ed4980-4ff1-568a-ac41-314dd6aa38b8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [v]
+
+	partition overview = calculated
+		mode: import
+		source = ROW ( "v", 1 )
+

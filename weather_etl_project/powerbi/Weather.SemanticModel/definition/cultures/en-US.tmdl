@@ -1,0 +1,713 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "clean_weather_data.latest_tashkent_max_temp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Latest Tashkent Max Temp"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tashkent latest max °C": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.latest_samarkand_max_temp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Latest Samarkand Max Temp"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Samarkand latest max °C": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.average_max_temperature": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Average Max Temperature"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Average max temp °C": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.forecast_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "forecast_date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.average_temperature": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Average Temperature"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Average temp (°C)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.weather_days": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Weather Days"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "City-days": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.city": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "city"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "City": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.top_5_max_temp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Top 5 Max Temp"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Max temp (°C)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_city.city": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_city",
+			          "ConceptualProperty": "city"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "City": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_forecast_accuracy.mae_max_temp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_forecast_accuracy",
+			          "ConceptualProperty": "MAE Max Temp"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Average max temp error (°C)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_forecast_accuracy.bias_max_temp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_forecast_accuracy",
+			          "ConceptualProperty": "Bias Max Temp"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Max temp bias (°C)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_forecast_accuracy.days_ahead": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_forecast_accuracy",
+			          "ConceptualProperty": "days_ahead"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Days ahead": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_model_accuracy.days_ahead": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_model_accuracy",
+			          "ConceptualProperty": "days_ahead"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Days ahead": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_model_accuracy.model_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_model_accuracy",
+			          "ConceptualProperty": "model_name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Model": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_date.month_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_date",
+			          "ConceptualProperty": "month_name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Month": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.run_id": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "run_id"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Run": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.started_at": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "started_at"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Started": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.finished_at": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "finished_at"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Finished": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.status": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "status"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Status": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.forecast_rows": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "forecast_rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Forecast rows": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.clean_rows": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "clean_rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Clean rows": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.actual_rows": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "actual_rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual rows": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.kpi_passed": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "kpi_passed"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "KPIs passed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.kpi_failed": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "kpi_failed"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "KPIs failed": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "etl_run.error_message": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "etl_run",
+			          "ConceptualProperty": "error_message"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Error": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_date.date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_date",
+			          "ConceptualProperty": "date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "overview.chart_high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "overview",
+			          "ConceptualProperty": "Chart High"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Max": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "overview.chart_low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "overview",
+			          "ConceptualProperty": "Chart Low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Min": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "overview.day_card": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "overview",
+			          "ConceptualProperty": "Day Card"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "clean_weather_data.total_cities": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Total Cities"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total cities": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.hot_days_count": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Hot Days Count"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Hot days": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.rainy_days_count": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Rainy Days Count"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rainy days": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.last_refresh_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Last Refresh Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Last refresh": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "chart_metric.metric": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "chart_metric",
+			          "ConceptualProperty": "metric"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chart": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

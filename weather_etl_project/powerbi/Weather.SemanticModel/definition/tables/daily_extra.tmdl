@@ -1,0 +1,51 @@
+table daily_extra
+	lineageTag: 654e49ad-200c-532b-96e8-e249271ac8ce
+
+	column city
+		dataType: string
+		lineageTag: 07597199-2d9a-5e5c-a1cd-f7082db2f20d
+		summarizeBy: none
+		sourceColumn: city
+
+	column forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 5224b9bc-d02f-55f6-8300-bb989800def9
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+	column uv_max
+		dataType: double
+		lineageTag: 3e49e07e-625a-5b34-bad5-44a0ddd060bb
+		summarizeBy: none
+		sourceColumn: uv_max
+
+	column sunrise
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 233c03af-7f7c-50d4-9c7c-49ae300b316d
+		summarizeBy: none
+		sourceColumn: sunrise
+
+	column sunset
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 1ff48b86-0713-5f69-bce9-e2e4895cb730
+		summarizeBy: none
+		sourceColumn: sunset
+
+	column rain_probability
+		dataType: double
+		lineageTag: b7f38c14-3431-59a1-8cb4-ac383912e851
+		summarizeBy: none
+		sourceColumn: rain_probability
+
+	partition daily_extra = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="daily_extra"]}[Data]
+				in
+				    Data
+

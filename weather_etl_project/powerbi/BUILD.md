@@ -1,31 +1,30 @@
-# Building weather.pbix
+﻿# Weather dashboard
 
-1. Run `python run_pipeline.py` so the clean table has data.
-2. Power BI Desktop: **Get data > SQL Server**. Server `.`, database `WeatherETL`, mode Import, Windows credentials.
-   If asked about encryption support, accept the unencrypted connection (local server).
-3. Select `clean_weather_data`, load, and make sure the table is named exactly `clean_weather_data`.
-4. Data view: check that `forecast_date` has type Date.
-5. Create the measures from `measures.dax`.
+The report is a Power BI project: `Weather.pbip` with `Weather.SemanticModel/` and `Weather.Report/`.
 
-## Required visuals (TZ section 10)
-| Visual | Fields |
+1. Run `python run_pipeline.py` (and once, `python model_accuracy.py --days 365`).
+2. Open `Weather.pbip` in Power BI Desktop and click **Refresh**. Server and database are the model parameters
+   `Server` (`.`) and `Database` (`WeatherETL`); use Windows credentials.
+3. For the TZ hand-in: **File > Save as** > `powerbi/weather.pbix`.
+
+## Pages
+| Page | Contents |
 |---|---|
-| 7 cards | the first seven measures |
-| Clustered bar chart | axis `city`, value `Average Temperature` |
-| Table | `city`, `forecast_date`, `temp_max`, `temp_min`, `precipitation`, `weather_category`, `comfort_level` (set number fields to "Don't summarize") |
-| Slicer | `city` |
-| Slicer | `forecast_date` |
+| Overview | dark one-screen view: city buttons, current conditions and hourly strip, metric tiles, 7 day cards, map, chart with a measure switch, city comparison (SVG measures) |
+| Forecast | 7 KPI cards, city and forecast date slicers, average temperature by city, daily table (TZ section 10) |
+| Trends | temperature trend, weather categories, city map, top 5 hottest city-days |
+| Accuracy | forecasts saved by this pipeline against station temperature; blank until a forecast date has passed |
+| Models | ECMWF, GFS, ICON error by days ahead and city, bias, slicers (common sample only) |
+| Pipeline health | last run status, success rate, run log |
 
-## Optional visuals
-- Line chart: `forecast_date` x `Average Temperature`, legend `city`.
-- Donut: legend `weather_category`, value count of `city`.
-- Top 5 hottest: add a calculated column
-  `hot_rank = RANKX ( clean_weather_data, clean_weather_data[temp_max] + clean_weather_data[clean_id] / 1000000000 )`,
-  then a table of `city`, `forecast_date`, `temp_max` filtered to `hot_rank <= 5` (ties cannot add a sixth row).
-  The rank covers all data and does not change with slicers.
-- Map: needs latitude/longitude, which the clean table does not hold (the TZ column list omits them).
-  Import `SELECT DISTINCT city, latitude, longitude FROM dbo.raw_weather_data` as a second table and relate on `city`.
+Temperature is scored against airport stations; rain against model reanalysis, which likely favours ECMWF.
+The map is an Azure Maps visual; if it is blank, allow Azure Maps visuals in Power BI options.
+The city and date slicers on Forecast and Trends are synced.
+Overview: pick a city with the buttons, then click a day card to see that day. It needs the extra data, which
+`run_pipeline.py` loads only when run online; humidity and pressure are always the latest reading.
 
 ## Check before submitting
 With no slicer selected, every card must equal the `computed` column of `kpi_results.csv`.
-Take a screenshot of both side by side. Save as `powerbi/weather.pbix`.
+Take a screenshot of both side by side.
+
+`measures.dax` is a readable copy of the model's measures.

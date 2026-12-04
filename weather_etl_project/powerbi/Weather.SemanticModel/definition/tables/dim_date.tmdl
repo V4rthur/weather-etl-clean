@@ -1,0 +1,46 @@
+table dim_date
+	lineageTag: e6e0a93c-9650-5ee3-b43d-9692362c56a3
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: d7f82b7a-3c63-5514-b521-4389aadaa806
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		lineageTag: d0b0ddf5-170f-5da1-9656-0feae267e4aa
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_number
+		dataType: int64
+		lineageTag: 443eec19-21aa-5a94-b68e-2d977b06beaf
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column month_name
+		dataType: string
+		lineageTag: 584ff5c8-2f0a-585d-8add-1b218886db94
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+	column weekday_name
+		dataType: string
+		lineageTag: c65bebfc-d0dd-5268-854c-8cac1c77a672
+		summarizeBy: none
+		sourceColumn: weekday_name
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="dim_date"]}[Data]
+				in
+				    Data
+

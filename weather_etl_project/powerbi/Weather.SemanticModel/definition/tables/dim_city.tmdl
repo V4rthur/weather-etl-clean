@@ -1,0 +1,38 @@
+table dim_city
+	lineageTag: d441ee98-6b4d-5752-8ede-3a96917c53e1
+
+	measure 'City Latitude' = MAX ( dim_city[latitude] )
+		formatString: 0.0000
+		lineageTag: 2aaa1ab2-916a-5a83-ac36-7739f493e4f3
+
+	measure 'City Longitude' = MAX ( dim_city[longitude] )
+		formatString: 0.0000
+		lineageTag: 00e1ea45-944e-51af-84da-4faf88d1fca8
+
+	column city
+		dataType: string
+		lineageTag: 1ffc4ce5-6383-5774-a7da-d1a7b04822fc
+		summarizeBy: none
+		sourceColumn: city
+
+	column latitude
+		dataType: double
+		lineageTag: d19f8db7-162a-54ef-8613-097181d89eb5
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		lineageTag: b8f3b470-1bb6-5f58-8fd8-922cc70dfa48
+		summarizeBy: none
+		sourceColumn: longitude
+
+	partition dim_city = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="dim_city"]}[Data]
+				in
+				    Data
+

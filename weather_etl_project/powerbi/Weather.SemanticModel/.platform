@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Weather"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "79b6b835-7b61-4e24-979c-125115821c6b"
+  }
+}

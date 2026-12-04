@@ -1,0 +1,23 @@
+table chart_metric
+	lineageTag: 27393e29-621d-5e0b-a72a-a36b115a88f0
+
+	column metric
+		dataType: string
+		lineageTag: 30295e11-4306-57e8-abee-c6d70d0767cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [metric]
+		sortByColumn: position
+
+	column position
+		dataType: int64
+		isHidden
+		lineageTag: 1183c86a-ab7f-51e1-b74e-bae640936c58
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [position]
+
+	partition chart_metric = calculated
+		mode: import
+		source = DATATABLE ( "metric", STRING, "position", INTEGER, { { "Temperature", 1 }, { "Precipitation", 2 }, { "Max wind", 3 } } )
+

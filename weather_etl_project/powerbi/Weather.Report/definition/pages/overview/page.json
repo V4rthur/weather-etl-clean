@@ -1,0 +1,253 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "overview",
+  "displayName": "Overview",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#17181d'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#17181d'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "ovCities",
+      "target": "ovKpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovKpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovKpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovKpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovKpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovKpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovKpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovKpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovKpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovKpi6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovMap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovDays",
+      "target": "ovChart",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovChart",
+      "type": "DataFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovCities",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovChart",
+      "target": "ovMap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovCities",
+      "target": "ovMap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovHero",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovTiles",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovDays",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovCities",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovChart",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ovMap",
+      "target": "ovCompare",
+      "type": "NoFilter"
+    }
+  ]
+}

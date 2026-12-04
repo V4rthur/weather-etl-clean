@@ -1,0 +1,146 @@
+table clean_weather_data
+	lineageTag: b14ad725-293f-5ffa-8c3b-a86be012e0ae
+
+	measure 'Total Cities' = DISTINCTCOUNT ( clean_weather_data[city] )
+		formatString: 0
+		lineageTag: 0161f940-54c1-51b6-916b-7bdc2702c782
+
+	measure 'Latest Tashkent Max Temp' =
+			VAR LatestDay = CALCULATE ( MAX ( clean_weather_data[forecast_date] ), dim_city[city] = "Tashkent" )
+			RETURN CALCULATE ( MAX ( clean_weather_data[temp_max] ), dim_city[city] = "Tashkent", clean_weather_data[forecast_date] = LatestDay )
+		formatString: 0.0
+		lineageTag: 83df43cb-327a-5cf8-89ee-d2fd03a1ce92
+
+	measure 'Latest Samarkand Max Temp' =
+			VAR LatestDay = CALCULATE ( MAX ( clean_weather_data[forecast_date] ), dim_city[city] = "Samarkand" )
+			RETURN CALCULATE ( MAX ( clean_weather_data[temp_max] ), dim_city[city] = "Samarkand", clean_weather_data[forecast_date] = LatestDay )
+		formatString: 0.0
+		lineageTag: 06f555ba-8915-5696-b6f8-995c9d19b05b
+
+	measure 'Average Max Temperature' = AVERAGE ( clean_weather_data[temp_max] )
+		formatString: 0.0
+		lineageTag: 3251448f-fe1b-519e-b532-4d1d6889ad77
+
+	measure 'Hot Days Count' = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ) + 0
+		formatString: 0
+		lineageTag: ae4c2c2b-3dd0-5ccd-9c26-fa2346e2f662
+
+	measure 'Rainy Days Count' = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ) + 0
+		formatString: 0
+		lineageTag: 971f7a29-f904-55cb-b2f9-ae193d9749fc
+
+	measure 'Last Refresh Date' = FORMAT ( MAX ( clean_weather_data[loaded_at] ), "yyyy-mm-dd" )
+		lineageTag: c377df03-1e71-5423-9531-6473ad76b951
+
+	measure 'Average Temperature' = AVERAGE ( clean_weather_data[temp_avg] )
+		formatString: 0.0
+		lineageTag: 43c9175f-3490-5582-9dc4-a439f8e41387
+
+	measure 'Weather Days' = COUNTROWS ( clean_weather_data )
+		formatString: 0
+		lineageTag: 50803d51-01c5-54d2-a909-6ed7faf927af
+
+	measure 'Top 5 Max Temp' = IF ( MAX ( clean_weather_data[hot_rank] ) <= 5, MAX ( clean_weather_data[temp_max] ) )
+		formatString: 0.0
+		lineageTag: 64502aad-18d3-5abe-8db9-8f867da7eff4
+
+	column clean_id
+		dataType: int64
+		lineageTag: fe371cd1-2aee-512e-9f1e-f330313f91ff
+		summarizeBy: none
+		sourceColumn: clean_id
+
+	column city
+		dataType: string
+		lineageTag: 0293c7ad-c8b2-570b-a143-21acefea0a51
+		summarizeBy: none
+		sourceColumn: city
+
+	column forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 52ab6c90-ad45-5f6e-91b8-05f8aa03ed35
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+	column temp_max
+		dataType: double
+		lineageTag: d3e9d5a3-f3d1-5d6c-9ae3-c03ccbccf8d3
+		summarizeBy: none
+		sourceColumn: temp_max
+
+	column temp_min
+		dataType: double
+		lineageTag: b33a5112-df96-5c97-ad3e-308c84e87b0f
+		summarizeBy: none
+		sourceColumn: temp_min
+
+	column temp_avg
+		dataType: double
+		lineageTag: 642fdfdf-2f66-50a3-813d-3aa20f17da1c
+		summarizeBy: none
+		sourceColumn: temp_avg
+
+	column temp_range
+		dataType: double
+		lineageTag: 39fa4539-d01d-5f62-bdbe-e68a67386247
+		summarizeBy: none
+		sourceColumn: temp_range
+
+	column precipitation
+		dataType: double
+		lineageTag: 594020a3-82d6-56b0-8618-0b98b68e8630
+		summarizeBy: none
+		sourceColumn: precipitation
+
+	column windspeed_max
+		dataType: double
+		lineageTag: 2102514a-e5f6-5613-9073-527c144ebf22
+		summarizeBy: none
+		sourceColumn: windspeed_max
+
+	column weather_category
+		dataType: string
+		lineageTag: 92af9e1c-ec55-537b-b2ea-f47eac1b811e
+		summarizeBy: none
+		sourceColumn: weather_category
+
+	column comfort_level
+		dataType: string
+		lineageTag: 109bcdb1-895b-5829-b558-0e3e4e1590bb
+		summarizeBy: none
+		sourceColumn: comfort_level
+
+	column is_rainy
+		dataType: boolean
+		lineageTag: 38269222-9e9e-55a3-93fa-60a45ef3df22
+		summarizeBy: none
+		sourceColumn: is_rainy
+
+	column is_hot_day
+		dataType: boolean
+		lineageTag: 64253cbf-90c4-5a14-a45f-9201747d6a06
+		summarizeBy: none
+		sourceColumn: is_hot_day
+
+	column loaded_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: c091336e-1585-54ef-8e5c-b374df7e4916
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	column hot_rank = RANKX ( clean_weather_data, clean_weather_data[temp_max] + clean_weather_data[clean_id] / 1000000000 )
+		dataType: int64
+		lineageTag: 5c03cd3b-55e2-5c70-9a08-31419e2a799f
+		summarizeBy: none
+
+	partition clean_weather_data = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="clean_weather_data"]}[Data]
+				in
+				    Data
+

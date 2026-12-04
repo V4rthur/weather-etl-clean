@@ -74,7 +74,7 @@ def verify(conn):
 
 
 def run():
-    """Print the PASS/FAIL table, write the CSV, return True only if everything passed."""
+    """Print the PASS/FAIL table, write the CSV, return (passed, failed) counts."""
     conn = config.get_connection()
     try:
         table = pd.DataFrame(verify(conn))
@@ -87,12 +87,12 @@ def run():
         log.error("KPI verification FAILED: %s", ", ".join(failed))
     else:
         log.info("KPI verification passed: %d/%d", len(table), len(table))
-    return not failed
+    return len(table) - len(failed), len(failed)
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(0 if run() else 1)
+        sys.exit(1 if run()[1] else 0)
     except Exception:
         log.exception("KPI verification crashed")
         sys.exit(1)

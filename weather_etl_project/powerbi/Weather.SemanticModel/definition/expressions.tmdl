@@ -1,0 +1,6 @@
+expression Server = "." meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ed793177-228b-48bb-856c-6d0e3f03cbf4
+
+expression Database = "WeatherETL" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 75045fae-2835-4cfd-8b19-bea902afec12
+

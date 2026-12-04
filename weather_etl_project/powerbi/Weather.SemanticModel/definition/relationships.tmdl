@@ -1,0 +1,24 @@
+relationship 04cd6205-f7e0-579e-9596-af3407bdcd13
+	fromColumn: clean_weather_data.city
+	toColumn: dim_city.city
+
+relationship 0c08fc01-fa8b-571a-b8c7-18b8cf798c30
+	fromColumn: clean_weather_data.forecast_date
+	toColumn: dim_date.date
+
+relationship 784324ff-446a-505e-85e6-c106b796268b
+	fromColumn: fact_forecast_accuracy.city
+	toColumn: dim_city.city
+
+relationship 3975d11b-5379-5f4c-ae0d-a5a1a1a5dec5
+	fromColumn: fact_forecast_accuracy.forecast_date
+	toColumn: dim_date.date
+
+relationship a6707e6a-50ff-50b6-acf9-4eec1a5c4ceb
+	fromColumn: fact_model_accuracy.city
+	toColumn: dim_city.city
+
+relationship 9cf6cd9f-cd1d-536f-832c-3dc334c4e0ff
+	fromColumn: fact_model_accuracy.forecast_date
+	toColumn: dim_date.date
+

@@ -4,8 +4,11 @@ import unittest
 import pandas as pd
 
 import config
+import extras
 import extract_to_raw as ex
 import kpi_verification as kpi
+import model_accuracy as ma
+import stations
 import transform_to_clean as tr
 
 
@@ -60,6 +63,139 @@ class TransformTests(unittest.TestCase):
         out = tr.transform(df)
         self.assertEqual(list(out["is_hot_day"]), [1, 0])
         self.assertEqual(list(out["is_rainy"]), [0, 1])
+
+
+class ActualTests(unittest.TestCase):
+    def test_parse_actual_uses_weather_date(self):
+        rows = ex.parse_daily("Tashkent", 41.2995, 69.2401, sample(), "weather_date", config.ACTUAL_SOURCE)
+        self.assertIn("weather_date", rows[0])
+        self.assertEqual(rows[0]["source_system"], config.ACTUAL_SOURCE)
+
+
+STATION_ROW = ("INSERT INTO dbo.station_daily (city, station, obs_date, temp_max, temp_min, hours)"
+               " VALUES (N'ZZTest', 'ZZZZ', '2000-01-03', ?, 1, 24)")
+
+
+class StationTests(unittest.TestCase):
+    def test_daily_needs_22_hours_and_ignores_missing(self):
+        lines = ["station,valid,tmpc"]
+        lines += [f"UZTT,2000-01-01 {h:02d}:00,{h}.00" for h in range(22)]
+        lines += ["UZTT,2000-01-01 22:00,M"]
+        lines += [f"UZTT,2000-01-02 {h:02d}:00,5.00" for h in range(21)]
+        out = stations.daily_from_csv("Tashkent", "UZTT", "\n".join(lines))
+        self.assertEqual(len(out), 1)
+        row = out.iloc[0]
+        self.assertEqual((str(row.obs_date), row.temp_max, row.temp_min, row.hours), ("2000-01-01", 21.0, 0.0, 22))
+
+    def test_non_csv_answer_raises(self):
+        with self.assertRaises(ValueError):
+            stations.daily_from_csv("Tashkent", "UZTT", "<html>busy</html>")
+
+
+class DatabaseTests(unittest.TestCase):
+    """Needs SQL Server. All inserted rows are rolled back."""
+
+    def test_accuracy_view_scores_last_forecast_of_each_issue_day(self):
+        config.init_db()
+        conn = config.get_connection()
+        try:
+            forecast = ("INSERT INTO dbo.raw_weather_data (city, latitude, longitude, forecast_date, temp_max, temp_min,"
+                        " precipitation, windspeed_max, weathercode, loaded_at, source_system, raw_json)"
+                        " VALUES (N'ZZTest', 0, 0, ?, ?, 1, ?, 1, 0, ?, 'TEST', '{}')")
+            conn.execute(forecast, "2000-01-03", 99.0, 0.0, "2000-01-01T09:00:00")
+            conn.execute(forecast, "2000-01-03", 12.0, 0.0, "2000-01-01T18:00:00")
+            conn.execute(forecast, "2000-01-03", 11.0, 2.0, "2000-01-02T09:00:00")
+            conn.execute(forecast, "2000-01-03", 50.0, 2.0, "2000-01-04T09:00:00")  # after the fact: not a forecast
+            conn.execute("INSERT INTO dbo.raw_actual_weather (city, latitude, longitude, weather_date, temp_max,"
+                         " temp_min, precipitation, windspeed_max, weathercode, loaded_at, source_system, raw_json)"
+                         " VALUES (N'ZZTest', 0, 0, '2000-01-03', 10, 1, 3, 1, 61, '2000-01-05', 'TEST', '{}')")
+            conn.execute(STATION_ROW, 9.0)
+            rows = conn.execute("SELECT days_ahead, error_temp_max, rain_hit FROM dbo.fact_forecast_accuracy"
+                                " WHERE city = N'ZZTest' ORDER BY days_ahead").fetchall()
+        finally:
+            conn.rollback()
+            conn.close()
+        self.assertEqual([tuple(r) for r in rows], [(1, 2.0, 1), (2, 3.0, 0)])  # against the station's 9
+
+
+def hourly_payload():
+    """Two days; the second day has one missing temperature for model 'icon_seamless'."""
+    hourly = {"time": [f"2000-01-0{d}T{h:02d}:00" for d in (1, 2) for h in range(24)]}
+    for model in config.MODELS:
+        for lead in config.LEADS:
+            hourly[f"temperature_2m_previous_day{lead}_{model}"] = [float(h % 24 + lead) for h in range(48)]
+            hourly[f"precipitation_previous_day{lead}_{model}"] = [0.5] * 48
+    hourly["temperature_2m_previous_day1_icon_seamless"][30] = None
+    return {"hourly": hourly}
+
+
+class ModelTests(unittest.TestCase):
+    def test_daily_from_hourly(self):
+        out = ma.daily_from_hourly("Tashkent", hourly_payload())
+        self.assertEqual(len(out), len(config.MODELS) * len(config.LEADS) * 2 - 1)
+        row = out[(out.model == "gfs_seamless") & (out.days_ahead == 2)].iloc[0]
+        self.assertEqual((row.temp_max, row.temp_min, row.precipitation), (25.0, 2.0, 12.0))
+
+    def test_missing_hourly_raises(self):
+        with self.assertRaises(ValueError):
+            ma.daily_from_hourly("Tashkent", {"error": True})
+
+    def test_common_sample_needs_every_model(self):
+        config.init_db()
+        conn = config.get_connection()
+        try:
+            for model, lead in [(m, 1) for m in config.MODELS] + [(config.MODELS[0], 2)]:
+                conn.execute("INSERT INTO dbo.model_forecast_daily (city, model, forecast_date, days_ahead, temp_max,"
+                             " temp_min, precipitation) VALUES (N'ZZTest', ?, '2000-01-03', ?, 12, 1, 0)", model, lead)
+            conn.execute("INSERT INTO dbo.raw_actual_weather (city, latitude, longitude, weather_date, temp_max,"
+                         " temp_min, precipitation, windspeed_max, weathercode, loaded_at, source_system, raw_json)"
+                         " VALUES (N'ZZTest', 0, 0, '2000-01-03', 10, 1, 0, 1, 0, '2000-01-05', 'TEST', '{}')")
+            conn.execute(STATION_ROW, 9.0)
+            rows = conn.execute("SELECT days_ahead, SUM(in_common_sample), COUNT(*), MAX(error_temp_max),"
+                                " MAX(reanalysis_error_temp_max)"
+                                " FROM dbo.fact_model_accuracy WHERE city = N'ZZTest'"
+                                " GROUP BY days_ahead ORDER BY days_ahead").fetchall()
+        finally:
+            conn.rollback()
+            conn.close()
+        self.assertEqual([tuple(r) for r in rows], [(1, 3, 3, 3.0, 2.0), (2, 0, 1, 3.0, 2.0)])
+
+
+def extra_payload():
+    return {"current": {"time": "2026-01-01T10:15", "temperature_2m": 3.0, "apparent_temperature": 1.0,
+                        "relative_humidity_2m": 80, "surface_pressure": 960.0, "weathercode": 71},
+            "hourly": {"time": ["2026-01-01T00:00", "2026-01-01T01:00"], "temperature_2m": [1.0, None],
+                       "precipitation_probability": [10, None], "weathercode": [0, 61]},
+            "daily": {"time": ["2026-01-01"], "uv_index_max": [1.5], "sunrise": ["2026-01-01T07:50"],
+                      "sunset": ["2026-01-01T17:05"], "precipitation_probability_max": [40]}}
+
+
+class ExtrasTests(unittest.TestCase):
+    def test_parse_gives_rows_for_all_three_tables(self):
+        rows = extras.parse("Tashkent", extra_payload())
+        self.assertEqual([len(rows[t]) for t in extras.TABLES], [1, 2, 1])
+        self.assertEqual(rows["current_weather"][0][-1], "Snow")
+        self.assertIsNone(rows["hourly_forecast"][1][2])
+
+    def test_unequal_lists_raise(self):
+        payload = extra_payload()
+        payload["hourly"]["weathercode"].pop()
+        with self.assertRaises(ValueError):
+            extras.parse("Tashkent", payload)
+
+    def test_store_replaces_the_snapshot(self):
+        config.init_db()
+        conn = config.get_connection()
+        try:
+            cursor = conn.cursor()
+            rows = extras.parse("Testville", extra_payload())
+            extras.store(cursor, [("Testville", config.tashkent_now(), "{}", None)], rows)
+            extras.store(cursor, [("Testville", config.tashkent_now(), "{}", None)], rows)
+            cursor.execute("SELECT COUNT(*) FROM dbo.hourly_forecast")
+            self.assertEqual(cursor.fetchone()[0], 2)
+        finally:
+            conn.rollback()
+            conn.close()
 
 
 class KpiTests(unittest.TestCase):

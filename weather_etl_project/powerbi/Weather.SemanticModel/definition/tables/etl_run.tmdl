@@ -1,0 +1,83 @@
+table etl_run
+	lineageTag: 70fcc8b7-eb4b-5486-9997-b3fc9fa2a98e
+
+	measure 'Last Run Status' =
+			VAR LastId = MAX ( etl_run[run_id] )
+			RETURN CALCULATE ( SELECTEDVALUE ( etl_run[status] ), etl_run[run_id] = LastId )
+		lineageTag: 983cf926-c203-53c3-b8bd-0e68b5b58892
+
+	measure 'Success Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( etl_run ), etl_run[status] = "OK" ) + 0, COUNTROWS ( etl_run ) )
+		formatString: 0%
+		lineageTag: 8279ccfb-a298-518f-b34e-f868545594f1
+
+	column run_id
+		dataType: int64
+		lineageTag: f002b20d-192e-5b7b-888b-c6b5280a42ef
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column started_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 1f9e5ce5-89dd-5325-828f-3ebd0c6a25aa
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column finished_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: fb8f4263-a48c-5fb2-b68c-79a2cd29e903
+		summarizeBy: none
+		sourceColumn: finished_at
+
+	column status
+		dataType: string
+		lineageTag: 9d4ee5d6-73d8-5f52-956f-432dd32c11e9
+		summarizeBy: none
+		sourceColumn: status
+
+	column forecast_rows
+		dataType: int64
+		lineageTag: 3972c6e8-6da1-581e-b161-566f5837a78c
+		summarizeBy: none
+		sourceColumn: forecast_rows
+
+	column clean_rows
+		dataType: int64
+		lineageTag: 58fb336b-498f-5e1e-8396-22256826804b
+		summarizeBy: none
+		sourceColumn: clean_rows
+
+	column actual_rows
+		dataType: int64
+		lineageTag: 653dc4b5-31c3-5631-be79-1a25ef52594a
+		summarizeBy: none
+		sourceColumn: actual_rows
+
+	column kpi_passed
+		dataType: int64
+		lineageTag: 9c5633fe-2dd8-552f-a23d-0909f0ae9e18
+		summarizeBy: none
+		sourceColumn: kpi_passed
+
+	column kpi_failed
+		dataType: int64
+		lineageTag: 6a9bf9d6-12d1-5a5f-acc3-ceb17c655d3c
+		summarizeBy: none
+		sourceColumn: kpi_failed
+
+	column error_message
+		dataType: string
+		lineageTag: b1f960cf-2feb-5b1c-948f-0115d6572dc9
+		summarizeBy: none
+		sourceColumn: error_message
+
+	partition etl_run = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="etl_run"]}[Data]
+				in
+				    Data
+
