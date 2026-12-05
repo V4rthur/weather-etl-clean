@@ -20,7 +20,7 @@ The report is a Power BI project: `Weather.pbip` with `Weather.SemanticModel/` a
 Temperature is scored against airport stations; rain against model reanalysis, which likely favours ECMWF.
 The map is an Azure Maps visual; sign in to Power BI Desktop, and if it is still blank allow Azure Maps visuals in Power BI options.
 Forecast and Trends share synced city and date buttons (Accuracy and Models share the city choice); click a selected button again to show all. The Trends calendar always shows every city and day, and its trend line ignores the date. The Models best-model grid ignores both its buttons; its days-ahead grid follows only the city.
-Overview: pick a city with the buttons, then click a day card to see that day. It needs the extra data, which
+Overview: pick a city with the buttons, then click a day card to see that day (the cards are a button slicer limited by `dim_date[next_week]`). It needs the extra data, which
 `run_pipeline.py` loads only when run online; humidity and pressure are always the latest reading.
 
 ## Check before submitting
