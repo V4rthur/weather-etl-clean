@@ -55,9 +55,11 @@ def main(offline=False):
             log.exception("could not write the run log")
             status = "ERROR"
     log.info("pipeline finished: %s", status)
-    if status != "OK":
+    if status == "OK":
+        notify.send(notify.run_report(run_id, stats["kpi_passed"]))
+    else:
         reason = stats["error_message"] or f"{stats['kpi_failed']} KPI checks failed"
-        notify.send(f"Weather ETL run {run_id or '(not logged)'}: {status}. {reason}")
+        notify.send(notify.failure_report(run_id, status, reason))
     return 0 if status == "OK" else 1
 
 

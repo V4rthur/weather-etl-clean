@@ -248,6 +248,24 @@ class NotifyTests(unittest.TestCase):
             self.assertEqual(run_pipeline.main(), 1)
         self.assertIn("database down", send.call_args.args[0])
 
+    def test_weather_blocks_follow_city_order_and_skip_missing_values(self):
+        rows = [("Samarkand", None, -0.4, 9.4, "Clear", None, 12.0), ("Tashkent", 7.2, 3.0, 12.0, "Rain", 80, 20.4)]
+        text = notify.format_weather(config.tashkent_now().date(), rows)
+        self.assertIn("🌧️ <b>TASHKENT</b> · Rain\nNow <b>7°</b>  ·  Low 3°  ·  High 12°\n"
+                      "Precipitation 80%  ·  Wind 20 km/h", text)
+        self.assertIn("☀️ <b>SAMARKAND</b> · Clear\nLow 0°  ·  High 9°\nWind 12 km/h", text)
+        self.assertIn("Precipitation likely in <b>1 of 2</b> cities\nWarmest: Tashkent, high 12°\n"
+                      "Coldest: Samarkand, low 0°", text)
+        self.assertLess(text.index("TASHKENT"), text.index("SAMARKAND"))
+
+    def test_failure_reason_is_escaped(self):
+        self.assertIn("&lt;urlopen error&gt;", notify.failure_report(5, "ERROR", "<urlopen error>"))
+
+    def test_report_survives_a_broken_summary(self):
+        broken = mock.patch.object(notify, "today_weather", side_effect=RuntimeError("database down"))
+        with broken, self.assertLogs("weather_etl.notify"):
+            self.assertIn("14 of 14 checks passed\n<i>Run 5 ·", notify.run_report(5, 14))
+
 
 if __name__ == "__main__":
     unittest.main()
