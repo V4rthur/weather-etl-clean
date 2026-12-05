@@ -3,6 +3,8 @@
 A daily pipeline that collects weather forecasts for six cities in Uzbekistan, stores them in SQL Server, verifies the
 numbers behind every KPI, measures how accurate the forecasts turn out to be, and reports it all in Power BI.
 
+![Overview page of the dashboard](docs/images/overview.jpg)
+
 ## Features
 
 - **Layered storage.** API responses are kept untouched in an append-only raw layer; a clean layer is rebuilt from it on
@@ -161,6 +163,26 @@ Open [`weather.pbix`](weather_etl_project/powerbi/weather.pbix), or the project 
 | Accuracy | forecast misses against station readings, by city and days ahead |
 | Models | best model by city and lead time, scoreboard, monthly error |
 | Pipeline health | run history, latest check results, run log |
+
+### Forecast
+
+![Forecast page](docs/images/forecast.jpg)
+
+### Trends
+
+![Trends page](docs/images/trends.jpg)
+
+### Accuracy
+
+![Accuracy page](docs/images/accuracy.jpg)
+
+### Models
+
+![Models page](docs/images/models.jpg)
+
+### Pipeline health
+
+![Pipeline health page](docs/images/pipeline-health.jpg)
 
 Maps use Azure Maps and need a signed-in Power BI Desktop. Build notes are in
 [`powerbi/BUILD.md`](weather_etl_project/powerbi/BUILD.md).
