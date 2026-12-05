@@ -1,5 +1,7 @@
 # Weather ETL
 
+[![tests](https://github.com/V4rthur/weather-etl-clean/actions/workflows/tests.yml/badge.svg)](https://github.com/V4rthur/weather-etl-clean/actions/workflows/tests.yml)
+
 A daily pipeline that collects weather forecasts for six cities in Uzbekistan, stores them in SQL Server, verifies the
 numbers behind every KPI, measures how accurate the forecasts turn out to be, and reports it all in Power BI.
 
@@ -148,7 +150,8 @@ date in the data.
 python tests.py
 ```
 
-The tests need a reachable SQL Server; rows they insert are rolled back.
+The tests need a reachable SQL Server; rows they insert are rolled back. GitHub Actions runs them against SQL Server
+LocalDB on every pull request and push to `main`.
 
 ## Dashboard
 
