@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-2025
+    env:
+      WEATHER_SQL_SERVER: (localdb)\MSSQLLocalDB
+    defaults:
+      run:
+        working-directory: weather_etl_project
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      # started up front: the first connection to a cold LocalDB can time out
+      - run: sqllocaldb start MSSQLLocalDB
+      - run: python tests.py
