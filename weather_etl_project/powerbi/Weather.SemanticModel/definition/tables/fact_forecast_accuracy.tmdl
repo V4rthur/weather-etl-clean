@@ -24,6 +24,43 @@ table fact_forecast_accuracy
 	measure 'Accuracy Headline' = IF ( [Scored Forecasts] = 0, "No saved forecast has been scored yet. Results appear after forecast dates pass and the pipeline runs again.", FORMAT ( [Scored Forecasts], "0" ) & " saved forecasts scored against what happened" )
 		lineageTag: ce47a154-131e-46e0-a249-eac6b7e0c5a9
 
+	measure 'Miss Bar' =
+			VAR Miss = SELECTEDVALUE ( fact_forecast_accuracy[error_temp_max] )
+			VAR Most = MAX ( 1, MAXX ( ALL ( fact_forecast_accuracy ), ABS ( fact_forecast_accuracy[error_temp_max] ) ) )
+			VAR Wide = MAX ( 2, ROUND ( DIVIDE ( ABS ( Miss ), Most ) * 92, 0 ) )
+			VAR XFrom = IF ( Miss > 0, 96, 95 - Wide )
+			RETURN
+			IF ( HASONEVALUE ( fact_forecast_accuracy[forecast_date] ) && NOT ISBLANK ( Miss ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='16' viewBox='0 0 190 16'>"
+			    & "<rect x='" & XFrom & "' y='4' width='" & Wide & "' height='8' rx='3' fill='" & IF ( Miss > 0, "%23c47a22", "%233f8fd2" ) & "'/>"
+			    & "<rect x='95' width='1' height='16' fill='%238b8f9c'/></svg>" )
+		dataCategory: ImageUrl
+		lineageTag: 3635e6a1-0f94-5d51-ae6f-c885dc7b43ec
+
+	measure 'Max Miss Card' =
+			IF ( [Scored Forecasts] = 0, "—", FORMAT ( [MAE Max Temp], "0.0" ) & "°" )
+		lineageTag: 5354f169-0c99-572c-8872-de592738c267
+
+	measure 'Min Miss Card' =
+			IF ( [Scored Forecasts] = 0, "—", FORMAT ( [MAE Min Temp], "0.0" ) & "°" )
+		lineageTag: 56135a6c-01cd-577a-92b9-d84b450024a8
+
+	measure 'Bias Card' =
+			IF ( [Scored Forecasts] = 0, "—", FORMAT ( [Bias Max Temp], "+0.0;-0.0;0.0" ) & "°" )
+		lineageTag: 6a6c6924-256d-5274-8a02-2f692897c320
+
+	measure 'Rain Card' =
+			IF ( [Scored Forecasts] = 0, "—", FORMAT ( [Rain Hit Rate], "0%" ) )
+		lineageTag: e5724ea3-157d-568f-b973-bc24c2c32b81
+
+	measure 'Score Table Note' =
+			IF ( [Scored Forecasts] = 0, "Nothing scored yet: results appear after a forecast date passes and the pipeline runs again", "daily max °C · bar right = forecast too warm, left = too cold" )
+		lineageTag: 6c563ddd-d31f-5e09-9c09-d37b3cf3cb59
+
+	measure 'Score Chart Note' =
+			IF ( [Scored Forecasts] = 0, "Nothing scored yet", "average miss, daily max °C" )
+		lineageTag: 5197600d-cf36-5a73-ac85-a43f52f2a028
+
 	column city
 		dataType: string
 		lineageTag: 7e508fbd-9489-5b83-96dd-b3eb291d388b

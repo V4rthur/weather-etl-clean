@@ -206,6 +206,19 @@ class KpiTests(unittest.TestCase):
     def test_compare_none_fails(self):
         self.assertEqual(kpi.compare("x", None, None)["status"], "FAIL")
 
+    def test_save_keeps_every_check_of_a_run(self):
+        config.init_db()
+        conn = config.get_connection()
+        try:
+            kpi.save(conn, -1, [kpi.compare("b", 4.792857, 4.8), kpi.compare("a", None, "2000-01-01")])
+            rows = conn.execute("SELECT kpi, computed, expected, status FROM dbo.kpi_result"
+                                " WHERE run_id = -1 ORDER BY check_order").fetchall()
+        finally:
+            conn.rollback()
+            conn.close()
+        self.assertEqual([tuple(r) for r in rows],
+                         [("b", "4.79", "4.8", "FAIL"), ("a", None, "2000-01-01", "FAIL")])
+
 
 if __name__ == "__main__":
     unittest.main()

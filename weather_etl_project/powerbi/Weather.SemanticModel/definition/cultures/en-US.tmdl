@@ -78,6 +78,16 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
+			          "Forecast date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
 			          "Date": {
 			            "State": "Suggested",
 			            "Source": {
@@ -641,6 +651,16 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.9
 			          }
+			        },
+			        {
+			          "Hot days (30° or more)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -706,6 +726,36 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "clean_weather_data.row_range": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Row Range"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "range (line = 0°)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "clean_weather_data.row_icon": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "clean_weather_data",
+			          "ConceptualProperty": "Row Icon"
+			        }
+			      },
+			      "State": "Generated"
 			    }
 			  }
 			}

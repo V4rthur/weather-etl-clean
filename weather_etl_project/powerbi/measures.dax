@@ -75,3 +75,35 @@ Success Rate = DIVIDE ( CALCULATE ( COUNTROWS ( etl_run ), etl_run[status] = "OK
 // ---- table overview ----
 // The Overview page measures build SVG cards and are long; read them in
 // Weather.SemanticModel/definition/tables/overview.tmdl
+
+// Forecast page. Row Range is an SVG image (range bar and weather icon); see clean_weather_data.tmdl.
+Comfort Fill =
+SWITCH ( SELECTEDVALUE ( clean_weather_data[comfort_level] ),
+    "Very Cold", "#2b4a73", "Cold", "#2f4d57", "Comfortable", "#2f5540", "Warm", "#6a4f24", "Hot", "#73362c",
+    "#25262e" )
+
+Bar Colour = IF ( [Average Temperature] >= 0, "#c47a22", "#3f8fd2" )
+
+// Trends page. Calendar Cell is an SVG image; see clean_weather_data.tmdl.
+Hottest In View =
+VAR Best =
+    TOPN ( 5, ALLSELECTED ( clean_weather_data ), clean_weather_data[temp_max], DESC,
+        clean_weather_data[city], ASC, clean_weather_data[forecast_date], ASC )
+VAR Mine = INTERSECT ( VALUES ( clean_weather_data[clean_id] ), SELECTCOLUMNS ( Best, "id", clean_weather_data[clean_id] ) )
+RETURN
+IF ( HASONEVALUE ( clean_weather_data[clean_id] ) && NOT ISEMPTY ( Mine ), MAX ( clean_weather_data[temp_max] ) )
+
+Trend Title = SELECTEDVALUE ( dim_city[city], "All cities, average" ) & ": trend (°C)"
+
+// Accuracy page. Miss Bar is an SVG image; see fact_forecast_accuracy.tmdl.
+Max Miss Card = IF ( [Scored Forecasts] = 0, "—", FORMAT ( [MAE Max Temp], "0.0" ) & "°" )
+Min Miss Card = IF ( [Scored Forecasts] = 0, "—", FORMAT ( [MAE Min Temp], "0.0" ) & "°" )
+Bias Card = IF ( [Scored Forecasts] = 0, "—", FORMAT ( [Bias Max Temp], "+0.0;-0.0;0.0" ) & "°" )
+Rain Card = IF ( [Scored Forecasts] = 0, "—", FORMAT ( [Rain Hit Rate], "0%" ) )
+Score Table Note = IF ( [Scored Forecasts] = 0, "Nothing scored yet: results appear after a forecast date passes and the pipeline runs again", "daily max °C · bar right = forecast too warm, left = too cold" )
+Score Chart Note = IF ( [Scored Forecasts] = 0, "Nothing scored yet", "average miss, daily max °C" )
+
+// Models page: Winner Cell, Month Cell, Lead Cell and Model Scoreboard are SVG images; see fact_model_accuracy.tmdl.
+
+// Pipeline health page: Health Cards, Run History and Check List are SVG images; see etl_run.tmdl.
+Result Colour = SWITCH ( SELECTEDVALUE ( etl_run[status] ), "OK", "#3fbf8f", "KPI_FAIL", "#e0a21a", "ERROR", "#ee7b7b", "#a3a8b4" )

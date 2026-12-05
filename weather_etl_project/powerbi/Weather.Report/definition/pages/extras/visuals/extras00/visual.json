@@ -3,11 +3,11 @@
   "name": "extras00",
   "position": {
     "x": 16,
-    "y": 92,
-    "z": 0,
-    "height": 302,
-    "width": 780,
-    "tabOrder": 0
+    "y": 472,
+    "z": 3,
+    "width": 560,
+    "height": 232,
+    "tabOrder": 3
   },
   "visual": {
     "visualType": "lineChart",
@@ -28,27 +28,8 @@
               },
               "queryRef": "clean_weather_data.forecast_date",
               "nativeQueryRef": "forecast_date",
-              "active": true,
-              "displayName": "Date"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_city"
-                    }
-                  },
-                  "Property": "city"
-                }
-              },
-              "queryRef": "dim_city.city",
-              "nativeQueryRef": "city",
-              "displayName": "City"
+              "displayName": "Date",
+              "active": true
             }
           ]
         },
@@ -56,25 +37,118 @@
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Aggregation": {
                   "Expression": {
-                    "SourceRef": {
-                      "Entity": "clean_weather_data"
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "clean_weather_data"
+                        }
+                      },
+                      "Property": "temp_max"
                     }
                   },
-                  "Property": "Average Temperature"
+                  "Function": 1
                 }
               },
-              "queryRef": "clean_weather_data.Average Temperature",
-              "nativeQueryRef": "Average Temperature",
-              "displayName": "Average temp (°C)"
+              "queryRef": "Avg(clean_weather_data.temp_max)",
+              "nativeQueryRef": "Average of temp_max",
+              "displayName": "max"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "clean_weather_data"
+                        }
+                      },
+                      "Property": "temp_min"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(clean_weather_data.temp_min)",
+              "nativeQueryRef": "Average of temp_min",
+              "displayName": "min"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "clean_weather_data"
+                  }
+                },
+                "Property": "forecast_date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#a3a8b4'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
         {
           "properties": {
             "show": {
@@ -84,44 +158,59 @@
                 }
               }
             },
-            "text": {
+            "position": {
               "expr": {
                 "Literal": {
-                  "Value": "'Temperature trend (°C)'"
+                  "Value": "'TopRight'"
                 }
               }
             },
-            "fontColor": {
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#252423'"
+                      "Value": "'#a3a8b4'"
                     }
                   }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12D"
                 }
               }
             }
           }
         }
-      ]
-    },
-    "drillFilterOtherVisuals": true,
-    "objects": {
-      "legend": [
+      ],
+      "labels": [
         {
           "properties": {
-            "showTitle": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#f1f3f5'"
+                    }
+                  }
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
                 }
               }
             }
@@ -136,7 +225,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0072B2'"
+                      "Value": "'#c47a22'"
                     }
                   }
                 }
@@ -144,30 +233,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Andijan'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "Avg(clean_weather_data.temp_max)"
           }
         },
         {
@@ -177,7 +243,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E69F00'"
+                      "Value": "'#3f8fd2'"
                     }
                   }
                 }
@@ -185,194 +251,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Bukhara'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#009E73'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Namangan'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#CC79A7'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Nukus'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D55E00'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Samarkand'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#252423'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Tashkent'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "Avg(clean_weather_data.temp_min)"
           }
         }
       ],
@@ -390,227 +269,129 @@
         },
         {
           "properties": {
-            "markerShape": {
+            "lineStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'circle'"
+                  "Value": "'dashed'"
                 }
               }
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Andijan'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "markerShape": {
-              "expr": {
-                "Literal": {
-                  "Value": "'square'"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Bukhara'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "markerShape": {
-              "expr": {
-                "Literal": {
-                  "Value": "'diamond'"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Namangan'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "markerShape": {
-              "expr": {
-                "Literal": {
-                  "Value": "'triangle'"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Nukus'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "markerShape": {
-              "expr": {
-                "Literal": {
-                  "Value": "'x'"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Samarkand'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "markerShape": {
-              "expr": {
-                "Literal": {
-                  "Value": "'plus'"
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "dim_city"
-                          }
-                        },
-                        "Property": "city"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Tashkent'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "Avg(clean_weather_data.temp_min)"
           }
         }
       ]
-    }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clean_weather_data"
+                    }
+                  },
+                  "Property": "Trend Title"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#f1f3f5'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#25262e'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
   }
 }

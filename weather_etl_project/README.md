@@ -21,6 +21,7 @@ Each run also loads the last 14 completed days from the Open-Meteo **archive API
 | `clean_weather_data` | the current forecast fact (TZ table) |
 | `dim_city`, `dim_date` | dimensions for Power BI |
 | `etl_run` | one row per pipeline run: times, status, row counts, KPI pass/fail, error |
+| `kpi_result` | each KPI check of each run: computed, expected, PASS/FAIL |
 
 - A forecast can be scored only after its date has passed, so accuracy starts empty and fills day by day.
 - Actual temperatures are airport station readings; actual rain is weather-model reanalysis. A date is scored
@@ -83,7 +84,7 @@ Those rows count as the newest load, so use a test database (`WEATHER_SQL_DB=Wea
 ## KPI verification
 Each KPI is **computed** from `clean_weather_data` with pandas and **expected** from the raw layer with plain SQL
 (`sql/kpi_queries.sql`). Integrity checks cover the formulas, flags, nulls, duplicates and row count.
-Results go to `kpi_results.csv`. Any FAIL or error gives exit code 1.
+Results go to `kpi_results.csv`, and a pipeline run also saves them to `kpi_result`. Any FAIL or error gives exit code 1.
 The CSV and log are shared by all databases, so run the live pipeline last before handing in the CSV.
 
 ## Rules and assumptions

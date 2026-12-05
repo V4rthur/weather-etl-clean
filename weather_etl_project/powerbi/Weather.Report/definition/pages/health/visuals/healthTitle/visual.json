@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "healthTitle",
   "position": {
-    "x": 16,
-    "y": 8,
+    "x": 8,
+    "y": 6,
     "z": 20,
-    "width": 1248,
-    "height": 52,
+    "width": 520,
+    "height": 40,
     "tabOrder": 0
   },
   "visual": {
@@ -20,16 +20,85 @@
               {
                 "textRuns": [
                   {
-                    "value": "Pipeline runs and their status",
+                    "value": "Pipeline health",
                     "textStyle": {
                       "fontSize": "18pt",
-                      "fontWeight": "bold",
-                      "color": "#252423"
+                      "color": "#f1f3f5",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  },
+                  {
+                    "value": "   did the data load, and can you trust it?",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#a3a8b4"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
           }
         }
       ]

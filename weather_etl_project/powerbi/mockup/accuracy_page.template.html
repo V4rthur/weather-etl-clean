@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accuracy page mockup</title>
+<style>
+  :root{--bg:#17181d;--card:#25262e;--raised:#30313b;--ink:#f1f3f5;--muted:#a3a8b4;--accent:#cde9ee;--on:#17181d;--warm:#c47a22;--cold:#3f8fd2;--bar:#7fc4d2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0d0e11;color:var(--ink);font:13px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  .note{color:var(--muted);display:flex;gap:10px;align-items:center}
+  #fit{position:relative}
+  #stage{width:1280px;height:720px;background:var(--bg);position:relative;transform-origin:0 0;border-radius:14px;overflow:hidden}
+  .box{position:absolute;background:var(--card);border-radius:14px;padding:12px 14px;overflow:hidden}
+  h1{position:absolute;left:18px;top:12px;font-size:19px;font-weight:600}
+  h2{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  small{color:var(--muted);font-size:11px;font-weight:400}
+  button{font:inherit;color:inherit;background:var(--card);border:0;cursor:pointer;border-radius:4px;height:38px;padding:0 12px}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:600}
+  .chips{position:absolute;display:flex;gap:4px;top:50px;left:16px}
+  .tag{position:absolute;right:16px;top:50px;height:38px;display:flex;align-items:center;padding:0 14px;border:1px dashed #f2b63d;border-radius:4px;color:#f2b63d;font-weight:600}
+  .kpi{display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .kpi b{font-size:26px;font-weight:600;line-height:1.15}
+  .scroll{height:462px;overflow:auto;margin-top:8px;scrollbar-width:thin;scrollbar-color:#3a3c47 transparent}
+  table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  th{position:sticky;top:0;background:var(--raised);color:var(--muted);font-weight:600;text-align:left;padding:7px 8px;white-space:nowrap}
+  td{padding:0 8px;height:26px;border-bottom:1px solid #2f3039;white-space:nowrap}
+  .n{text-align:right}
+  .miss{position:relative;display:block;width:190px;height:16px}
+  .miss i{position:absolute;top:4px;height:8px}
+  .miss u{position:absolute;left:95px;top:0;bottom:0;width:1px;background:#8b8f9c}
+  .row{display:grid;grid-template-columns:86px 1fr;align-items:center;height:32px;font-size:12px}
+  .row span:last-child{display:flex;align-items:center;gap:6px}
+  .row i{display:block;height:18px;background:var(--bar);border-radius:0 4px 4px 0}
+  svg text{fill:var(--muted);font:11px "Segoe UI",system-ui,sans-serif}
+  svg text.val{fill:var(--ink)}
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:calc(100% - 20px);text-align:center;color:var(--muted)}
+  .empty b{color:var(--ink);font-size:15px}
+</style>
+</head>
+<body>
+<div class="note">Design mockup of the Accuracy page, not the Power BI report. Preview:
+  <button data-view="sample" aria-pressed="true">with sample numbers</button><button data-view="today" aria-pressed="false">as it is today</button></div>
+<div id="fit"><div id="stage"></div></div>
+<script>
+const rows = /*DATA*/[];
+const state = {city: null, view: "sample"};
+const stage = document.getElementById("stage");
+const cities = [...new Set(rows.map(r => r.city))];
+const fmt = (v, d = 1) => v.toFixed(d).replace("-", "−");
+const signed = v => (v > 0 ? "+" : "") + fmt(v);
+const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+// invented scores, only to show the layout: nothing has been scored yet
+const sample = rows.map((r, i) => {
+  const ahead = +r.forecast_date.slice(8) - 4;
+  const miss = Math.round(((i * 37) % 21 - 9) / 10 * (0.8 + ahead * 0.45) * 10) / 10;
+  return {city: r.city, date: r.forecast_date, ahead, forecast: r.temp_max, actual: r.temp_max - miss, miss,
+    minMiss: ((i * 23) % 17 - 8) / 5, rain: (i * 11) % 7 ? 1 : 0};
+}).filter(s => s.ahead <= 4);
+
+const box = (x, y, w, h, html, cls = "") => `<section class="box ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</section>`;
+const empty = `<div class="empty"><b>Nothing scored yet</b><span>The first saved forecast is for 4 December.<br>Results appear after a date passes and the pipeline runs again.</span></div>`;
+
+function kpis(list) {
+  const has = list.length > 0, v = f => has ? f() : "—";
+  const items = [
+    [v(() => fmt(avg(list.map(s => Math.abs(s.miss)))) + "°"), "Average miss, daily max"],
+    [v(() => fmt(avg(list.map(s => Math.abs(s.minMiss)))) + "°"), "Average miss, daily min"],
+    [v(() => signed(avg(list.map(s => s.miss))) + "°"), "Bias, daily max (+ means forecast too warm)"],
+    [v(() => Math.round(avg(list.map(s => s.rain)) * 100) + "%"), "Rain or dry called correctly"],
+    [list.length, "Forecasts scored"]];
+  return items.map(([n, k], i) => box(16 + i * 251, 98, 243, 78, `<b>${n}</b><small>${k}</small>`, "kpi")).join("");
+}
+
+function table(list) {
+  const most = Math.max(1, ...sample.map(s => Math.abs(s.miss)));
+  const body = [...list].sort((a, b) => b.date.localeCompare(a.date) || a.city.localeCompare(b.city)).map(s => {
+    const w = Math.abs(s.miss) / most * 92;
+    return `<tr><td>${s.city}</td><td>${s.date}</td><td class="n">${s.ahead}</td><td class="n">${fmt(s.forecast)}</td><td class="n">${fmt(s.actual)}</td><td class="n"><b>${signed(s.miss)}</b></td>
+    <td><span class="miss"><u></u><i style="left:${s.miss > 0 ? 96 : 95 - w}px;width:${w}px;background:var(--${s.miss > 0 ? "warm" : "cold"});border-radius:${s.miss > 0 ? "0 4px 4px 0" : "4px 0 0 4px"}"></i></span></td></tr>`;
+  }).join("");
+  return box(16, 188, 800, 516, `<h2>Forecast against what happened <small>daily max °C · bar right = forecast too warm, left = too cold</small></h2>` + (list.length
+    ? `<div class="scroll"><table><thead><tr><th>city</th><th>forecast_date</th><th class="n">days ahead</th><th class="n">forecast</th><th class="n">station</th><th class="n">miss</th><th>too cold ← 0 → too warm</th></tr></thead><tbody>${body}</tbody></table></div>` : empty));
+}
+
+function ahead(list) {
+  const data = [...new Set(list.map(s => s.ahead))].sort().map(d => ({d, v: avg(list.filter(s => s.ahead === d).map(s => Math.abs(s.miss)))}));
+  const most = Math.max(...data.map(d => d.v), 0.1);
+  const cols = data.map((d, i) => {
+    const x = 26 + i * 80, h = d.v / most * 150;
+    return `<rect x="${x}" y="${172 - h}" width="46" height="${h}" rx="4" fill="#7fc4d2"/><text class="val" x="${x + 23}" y="${166 - h}" text-anchor="middle">${fmt(d.v)}°</text><text x="${x + 23}" y="190" text-anchor="middle">${d.d}</text>`;
+  }).join("");
+  return box(828, 188, 436, 250, `<h2>Miss grows with distance? <small>average miss by days ahead</small></h2>` + (list.length
+    ? `<svg width="408" height="196" style="margin-top:8px"><line x1="10" x2="400" y1="172" y2="172" stroke="#8b8f9c"/>${cols}</svg>` : empty));
+}
+
+function byCity() {
+  const data = cities.map(c => ({c, v: sample.filter(s => s.city === c)})).map(d => ({c: d.c, v: avg(d.v.map(s => Math.abs(s.miss)))})).sort((a, b) => a.v - b.v);
+  const most = Math.max(...data.map(d => d.v));
+  return box(828, 450, 436, 254, `<h2>Average miss by city <small>smallest first, °C</small></h2>` + (state.view === "sample"
+    ? `<div style="margin-top:12px">${data.map(d => `<div class="row"><span>${d.c}</span><span><i style="width:${d.v / most * 260}px;${state.city && state.city !== d.c ? "opacity:.35" : ""}"></i><b>${fmt(d.v)}°</b></span></div>`).join("")}</div>` : empty));
+}
+
+function render() {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  const list = state.view === "sample" ? sample.filter(s => !state.city || s.city === state.city) : [];
+  stage.innerHTML = `<h1>Accuracy <small style="margin-left:10px">forecasts this pipeline saved, checked against airport stations</small></h1>
+    <small style="position:absolute;right:18px;top:19px">Rain is checked against model reanalysis</small>
+    <div class="chips" role="group" aria-label="city">${cities.map(c => `<button data-city="${c}" aria-pressed="${state.city === c}" style="width:90px">${c}</button>`).join("")}</div>
+    ${state.view === "sample" ? '<div class="tag">Sample numbers, invented to show the layout</div>' : ""}`
+    + kpis(list) + table(list) + ahead(list) + byCity();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button");
+  if (!el) return;
+  if (el.dataset.city) state.city = state.city === el.dataset.city ? null : el.dataset.city;
+  if (el.dataset.view) {
+    state.view = el.dataset.view;
+
+  }
+  render();
+});
+function fit() {
+  const k = Math.min(1, (innerWidth - 20) / 1280), f = document.getElementById("fit");
+  stage.style.transform = `scale(${k})`; f.style.width = 1280 * k + "px"; f.style.height = 720 * k + "px";
+}
+addEventListener("resize", fit);
+fit(); render();
+</script>
+</body>
+</html>

@@ -73,11 +73,29 @@ def verify(conn):
     return results
 
 
-def run():
+def shown(value):
+    if pd.isna(value):
+        return None
+    return value if isinstance(value, str) else f"{round(float(value), 2):g}"
+
+
+def save(conn, run_id, results):
+    """Keep each check of a pipeline run, for the report. The caller commits."""
+    for order, r in enumerate(results, 1):
+        conn.execute("INSERT INTO dbo.kpi_result (run_id, check_order, kpi, computed, expected, status)"
+                     " VALUES (?, ?, ?, ?, ?, ?)",
+                     run_id, order, r["kpi"], shown(r["computed"]), shown(r["expected"]), r["status"])
+
+
+def run(run_id=None):
     """Print the PASS/FAIL table, write the CSV, return (passed, failed) counts."""
     conn = config.get_connection()
     try:
-        table = pd.DataFrame(verify(conn))
+        results = verify(conn)
+        if run_id is not None:
+            save(conn, run_id, results)
+            conn.commit()
+        table = pd.DataFrame(results)
     finally:
         conn.close()
     table.to_csv(config.KPI_CSV, index=False)

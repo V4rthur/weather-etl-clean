@@ -35,6 +35,17 @@ CREATE TABLE dbo.etl_run (
     error_message NVARCHAR(MAX) NULL
 );
 
+IF OBJECT_ID(N'dbo.kpi_result', N'U') IS NULL
+CREATE TABLE dbo.kpi_result (
+    run_id      INT          NOT NULL,
+    check_order INT          NOT NULL,
+    kpi         NVARCHAR(50) NOT NULL,
+    computed    NVARCHAR(50) NULL,  -- as shown on the report: numbers rounded to 2 decimals
+    expected    NVARCHAR(50) NULL,
+    status      NVARCHAR(4)  NOT NULL,  -- PASS, FAIL
+    CONSTRAINT pk_kpi_result PRIMARY KEY (run_id, kpi)
+);
+
 IF OBJECT_ID(N'dbo.raw_station_response', N'U') IS NULL
 CREATE TABLE dbo.raw_station_response (
     response_id   INT IDENTITY(1,1) PRIMARY KEY,

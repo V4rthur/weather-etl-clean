@@ -44,6 +44,67 @@ table clean_weather_data
 		formatString: 0.0
 		lineageTag: 64502aad-18d3-5abe-8db9-8f867da7eff4
 
+	measure 'Row Range' =
+			VAR MinT = MIN ( clean_weather_data[temp_min] )
+			VAR MaxT = MAX ( clean_weather_data[temp_max] )
+			VAR ScaleLo = MINX ( ALL ( clean_weather_data ), clean_weather_data[temp_min] )
+			VAR ScaleHi = MAXX ( ALL ( clean_weather_data ), clean_weather_data[temp_max] )
+			VAR Px = DIVIDE ( 108, ScaleHi - ScaleLo )
+			VAR XFrom = ROUND ( 2 + ( MinT - ScaleLo ) * Px, 0 )
+			VAR XWide = MAX ( 4, ROUND ( ( MaxT - MinT ) * Px, 0 ) )
+			VAR Zero = ROUND ( 2 - ScaleLo * Px, 0 )
+			VAR Art = LOOKUPVALUE ( weather_icon[svg], weather_icon[category], SELECTEDVALUE ( clean_weather_data[weather_category] ) )
+			RETURN
+			IF ( HASONEVALUE ( clean_weather_data[forecast_date] ) && NOT ISBLANK ( MaxT ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='18' viewBox='0 0 140 18'><rect y='5' width='112' height='8' rx='4' fill='%2330313b'/>"
+			    & "<rect x='" & XFrom & "' y='5' width='" & XWide & "' height='8' rx='4' fill='%239fd6df'/>"
+			    & IF ( ScaleLo < 0 && ScaleHi > 0, "<rect x='" & Zero & "' y='1' width='1' height='16' fill='%238b8f9c'/>" )
+			    & "<g transform='translate(121,0) scale(0.375)'>" & Art & "</g></svg>" )
+		lineageTag: 543a1f79-0579-57b5-a060-2b5ceb82f2fc
+		dataCategory: ImageUrl
+
+	measure 'Comfort Fill' =
+			SWITCH ( SELECTEDVALUE ( clean_weather_data[comfort_level] ),
+			    "Very Cold", "#2b4a73", "Cold", "#2f4d57", "Comfortable", "#2f5540", "Warm", "#6a4f24", "Hot", "#73362c",
+			    "#25262e" )
+		lineageTag: 21723b61-4dcc-5b4e-ac1e-e943aebdeebe
+
+	measure 'Bar Colour' = IF ( [Average Temperature] >= 0, "#c47a22", "#3f8fd2" )
+		lineageTag: 70d99f3e-64a2-5f06-b0b2-c901a656c53e
+
+	measure 'Calendar Cell' =
+			VAR MaxT = MAX ( clean_weather_data[temp_max] )
+			VAR MinT = MIN ( clean_weather_data[temp_min] )
+			VAR Peak = MAXX ( ALL ( clean_weather_data ), ABS ( clean_weather_data[temp_max] ) )
+			VAR Share = MIN ( 1, DIVIDE ( ABS ( MaxT ), Peak ) )
+			VAR Red = ROUND ( 58 + ( IF ( MaxT >= 0, 166, 38 ) - 58 ) * Share, 0 )
+			VAR Green = ROUND ( 60 + ( IF ( MaxT >= 0, 98, 103 ) - 60 ) * Share, 0 )
+			VAR Blue = ROUND ( 71 + ( IF ( MaxT >= 0, 24, 164 ) - 71 ) * Share, 0 )
+			VAR Art = LOOKUPVALUE ( weather_icon[svg], weather_icon[category], SELECTEDVALUE ( clean_weather_data[weather_category] ) )
+			RETURN
+			IF ( HASONEVALUE ( clean_weather_data[clean_id] ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='42' viewBox='0 0 96 42' font-family='Segoe UI'>"
+			    & "<rect width='96' height='42' rx='8' fill='rgb(" & Red & "," & Green & "," & Blue & ")'/>"
+			    & "<g transform='translate(8,7) scale(0.58)'>" & Art & "</g>"
+			    & "<text x='64' y='20' text-anchor='middle' font-size='15' font-weight='bold' fill='%23f1f3f5'>" & FORMAT ( MaxT, "0.0", "en-US" ) & "°</text>"
+			    & "<text x='64' y='35' text-anchor='middle' font-size='11' fill='%23e4e7ec'>" & FORMAT ( MinT, "0.0", "en-US" ) & "°</text></svg>" )
+		dataCategory: ImageUrl
+		lineageTag: 8a868c0c-d8e2-520a-b1bd-545082b7db3e
+
+	measure 'Hottest In View' =
+			VAR Best =
+			    TOPN ( 5, ALLSELECTED ( clean_weather_data ), clean_weather_data[temp_max], DESC,
+			        clean_weather_data[city], ASC, clean_weather_data[forecast_date], ASC )
+			VAR Mine = INTERSECT ( VALUES ( clean_weather_data[clean_id] ), SELECTCOLUMNS ( Best, "id", clean_weather_data[clean_id] ) )
+			RETURN
+			IF ( HASONEVALUE ( clean_weather_data[clean_id] ) && NOT ISEMPTY ( Mine ), MAX ( clean_weather_data[temp_max] ) )
+		formatString: 0.0
+		lineageTag: 9bb50644-2477-5fea-a03c-46483b3c52d8
+
+	measure 'Trend Title' =
+			SELECTEDVALUE ( dim_city[city], "All cities, average" ) & ": trend (°C)"
+		lineageTag: ffc707cc-5344-5e41-929d-0c6f5a2e3240
+
 	column clean_id
 		dataType: int64
 		lineageTag: fe371cd1-2aee-512e-9f1e-f330313f91ff

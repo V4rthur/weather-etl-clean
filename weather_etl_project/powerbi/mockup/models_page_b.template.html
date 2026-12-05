@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Models page mockup B</title>
+<style>
+  :root{--bg:#17181d;--card:#25262e;--raised:#30313b;--ink:#f1f3f5;--muted:#a3a8b4;--accent:#cde9ee;--on:#17181d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0d0e11;color:var(--ink);font:13px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  .note{color:var(--muted)}
+  #fit{position:relative}
+  #stage{width:1280px;height:720px;background:var(--bg);position:relative;transform-origin:0 0;border-radius:14px;overflow:hidden}
+  .box{position:absolute;background:var(--card);border-radius:14px;padding:12px 14px;overflow:hidden}
+  h1{position:absolute;left:18px;top:12px;font-size:19px;font-weight:600}
+  h2{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  small{color:var(--muted);font-size:11px;font-weight:400}
+  button{font:inherit;color:inherit;background:var(--card);border:0;cursor:pointer;border-radius:4px;height:38px}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:600}
+  .chips{position:absolute;display:flex;gap:4px;top:50px;align-items:center}
+  svg{display:inline-block;vertical-align:-1px}
+  table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-variant-numeric:tabular-nums;margin:6px -4px 0}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-align:center;white-space:nowrap}
+  th.r{text-align:left;font-size:12px;color:var(--ink)}
+  td{border-radius:6px;text-align:center;font-size:12px;white-space:nowrap}
+  .win td{height:43px;border-left:5px solid}
+  .win b{display:flex;justify-content:center;align-items:center;gap:5px;font-size:13px;line-height:1.2}
+  .win small{display:block;color:#e4e7ec;line-height:1.2}
+  .heat td{height:45px}
+  .heat td.best{font-weight:700;box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .metric{margin-top:5px}
+  .metric h3{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:1px}
+  .bar{display:grid;grid-template-columns:76px 1fr;align-items:center;height:18px;font-size:12px;font-variant-numeric:tabular-nums}
+  .bar>span{display:flex;align-items:center;gap:6px}
+  .bar>span>i{display:block;height:12px;border-radius:0 3px 3px 0}
+  .bar .star{font-size:11px;color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="note">Design B of the Models page, a mockup and not the Power BI report. Real scores. Click the city and days-ahead buttons; click again to show all.</div>
+<div id="fit"><div id="stage"></div></div>
+<script>
+const rows = /*DATA*/[];
+const state = {city: null, ahead: null};
+const stage = document.getElementById("stage");
+// every model is named or carries its shape, so colour is never the only clue
+const models = [
+  {id: "ecmwf_ifs025", name: "ECMWF", colour: "#3987e5", tint: "#253b58", shape: "M6 0L12 6L6 12L0 6z"},
+  {id: "gfs_seamless", name: "GFS", colour: "#c98500", tint: "#4a3a1e", shape: "M2 0L6 4L10 0L12 2L8 6L12 10L10 12L6 8L2 12L0 10L4 6L0 2z"},
+  {id: "icon_seamless", name: "ICON", colour: "#199e70", tint: "#1f4238", shape: "M6 0a6 6 0 1 0 .01 0zM6 3a3 3 0 1 1-.01 0z"}];
+const cities = [...new Set(rows.map(r => r.city))].sort();
+const leads = [...new Set(rows.map(r => r.days_ahead))].sort();
+const months = [...new Set(rows.map(r => r.month))].sort();
+const monthName = m => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", {month: "short"}) + " ’" + m.slice(2, 4);
+const icon = m => `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="${m.shape}" fill="${m.colour}" fill-rule="evenodd"/></svg>`;
+
+function score(list) {
+  const t = {amax: 0, amin: 0, emax: 0, rain: 0, n: 0};
+  list.forEach(r => Object.keys(t).forEach(k => t[k] += r[k]));
+  return t.n ? {mae: t.amax / t.n, min: t.amin / t.n, bias: t.emax / t.n, rain: t.rain / t.n} : null;
+}
+const pick = skip => rows.filter(r => (skip === "city" || !state.city || r.city === state.city) && (skip === "ahead" || !state.ahead || r.days_ahead === state.ahead));
+const box = (x, y, w, h, html) => `<section class="box" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</section>`;
+
+function winners() {
+  const body = cities.map(c => `<tr><th class="r">${c}</th>${leads.map(d => {
+    const cell = rows.filter(r => r.city === c && r.days_ahead === d);
+    const [a, b] = models.map(m => ({m, v: score(cell.filter(r => r.model === m.id)).mae})).sort((p, q) => p.v - q.v);
+    return `<td style="background:${a.m.tint};border-color:${a.m.colour}" title="${c}, ${d} days ahead: next best ${b.m.name} ${b.v.toFixed(2)}°"><b>${icon(a.m)}${a.m.name}</b><small>${a.v.toFixed(2)}° · by ${b.v - a.v < 0.005 ? "&lt;0.01" : (b.v - a.v).toFixed(2)}</small></td>`;
+  }).join("")}</tr>`).join("");
+  return box(16, 98, 832, 366, `<h2>Who forecasts best <small>lowest daily max miss · “by” = lead over the next model · not changed by the buttons</small></h2>
+    <table class="win"><colgroup><col style="width:104px">${leads.map(() => "<col>").join("")}</colgroup><thead><tr><th></th>${leads.map(d => `<th>${d === 1 ? "1 day ahead" : d + " days"}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`);
+}
+
+function scoreboard() {
+  const list = pick(), s = models.map(m => score(list.filter(r => r.model === m.id)));
+  const metric = (title, key, text, size, best) => {
+    const v = s.map(x => x[key]), top = best(v), most = Math.max(...v.map(size)) || 1;
+    return `<div class="metric"><h3>${title}</h3>${models.map((m, i) => `<div class="bar"><span>${icon(m)}${m.name}</span><span><i style="width:${Math.max(2, size(v[i]) / most * 185)}px;background:${m.colour}"></i><b>${text(v[i])}</b>${v[i] === top ? '<span class="star">★ best</span>' : ""}</span></div>`).join("")}</div>`;
+  };
+  const low = v => Math.min(...v), plain = v => v;
+  return box(860, 98, 404, 366, `<h2>Scoreboard <small>follows the buttons</small></h2>`
+    + metric("Average miss, daily max (lower is better)", "mae", v => v.toFixed(2) + "°", plain, low)
+    + metric("Average miss, daily min (lower is better)", "min", v => v.toFixed(2) + "°", plain, low)
+    + metric("Rain or dry called right (higher is better)", "rain", v => Math.round(v * 100) + "%", plain, v => Math.max(...v))
+    + metric("Bias, daily max (+ too warm, − too cold)", "bias", v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2) + "°", Math.abs, v => v.reduce((a, b) => Math.abs(b) < Math.abs(a) ? b : a)));
+}
+
+// model × something grid of the daily max miss; brighter = bigger miss, outlined = best in the column
+function heat(list, keys, key, label, first) {
+  const grid = models.map(m => keys.map(k => score(list.filter(r => r.model === m.id && r[key] === k))?.mae));
+  const all = grid.flat().filter(v => v != null), lo = Math.min(...all), hi = Math.max(...all);
+  const shade = v => { const k = (v - lo) / (hi - lo || 1); return `rgb(${[40 + k * 12, 48 + k * 74, 56 + k * 88].map(Math.round)})`; };
+  const best = keys.map((_, i) => Math.min(...grid.map(r => r[i] ?? Infinity)));
+  return `<table class="heat"><colgroup><col style="width:${first}px">${keys.map(() => "<col>").join("")}</colgroup><thead><tr><th></th>${keys.map(k => `<th>${label(k)}</th>`).join("")}</tr></thead><tbody>${models.map((m, i) =>
+    `<tr><th class="r">${icon(m)} ${m.name}</th>${grid[i].map((v, j) => v == null ? "<td></td>" : `<td class="${v === best[j] ? "best" : ""}" style="background:${shade(v)}">${v.toFixed(2)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+const byMonth = () => box(16, 476, 832, 228, `<h2>Miss through the year <small>daily max °C · brighter = bigger miss · outlined = best that month · first and last months partial</small></h2><div style="margin-top:8px">${heat(pick(), months, "month", monthName, 76)}</div>`);
+const byLead = () => box(860, 476, 404, 228, `<h2>Miss by days ahead <small>daily max °C</small></h2><div style="margin-top:8px">${heat(pick("ahead"), leads, "days_ahead", d => d, 68)}</div>`);
+
+const chip = (kind, value, text, w) => `<button data-${kind}="${value}" aria-pressed="${String(state[kind]) === String(value)}" style="width:${w}px">${text}</button>`;
+function render() {
+  stage.innerHTML = `<h1>Models <small style="margin-left:10px">which one to trust, where and how far ahead · ${monthName(months[0])} to ${monthName(months.at(-1))}</small></h1>
+    <small style="position:absolute;right:18px;top:19px">Temperature: airport stations. Rain: model reanalysis, which likely favours ECMWF.</small>
+    <div class="chips" style="left:16px" role="group" aria-label="city">${cities.map(c => chip("city", c, c, 90)).join("")}</div>
+    <div class="chips" style="right:16px" role="group" aria-label="days ahead"><small style="margin-right:6px">days ahead</small>${leads.map(d => chip("ahead", d, d, 44)).join("")}</div>`
+    + winners() + scoreboard() + byMonth() + byLead();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button");
+  if (!el) return;
+  if (el.dataset.city) state.city = state.city === el.dataset.city ? null : el.dataset.city;
+  if (el.dataset.ahead) state.ahead = state.ahead === +el.dataset.ahead ? null : +el.dataset.ahead;
+  render();
+});
+function fit() {
+  const k = Math.min(1, (innerWidth - 20) / 1280), f = document.getElementById("fit");
+  stage.style.transform = `scale(${k})`; f.style.width = 1280 * k + "px"; f.style.height = 720 * k + "px";
+}
+addEventListener("resize", fit);
+fit(); render();
+</script>
+</body>
+</html>
