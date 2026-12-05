@@ -92,6 +92,20 @@ powershell -ExecutionPolicy Bypass -File .\schedule_task.ps1
 
 The task runs while you are logged on; a missed start runs as soon as possible. Logs go to `logs/etl_log.txt`.
 
+### Failure alerts (optional)
+
+A Telegram message is sent when a run ends with a failed check or an error. Create a bot with
+[@BotFather](https://t.me/BotFather), send it a message, and read your chat id from
+`https://api.telegram.org/bot<token>/getUpdates`. Then set both user environment variables
+(`WEATHER_TELEGRAM_TOKEN`, `WEATHER_TELEGRAM_CHAT`), sign out and in so the scheduled task sees them, and test from
+`weather_etl_project`:
+
+```powershell
+python notify.py
+```
+
+Without the variables nothing is sent. Keep the token out of the repository.
+
 ## Data model
 
 | Object | Content |
@@ -172,6 +186,7 @@ weather_etl_project/
 ├── model_accuracy.py        ECMWF / GFS / ICON comparison
 ├── stations.py              airport METAR observations
 ├── extras.py                current and hourly conditions
+├── notify.py                Telegram alert for failed runs
 ├── config.py, logger.py     settings, database access, logging
 ├── schedule_task.ps1        daily Windows task
 ├── tests.py

@@ -9,6 +9,7 @@ import extract_to_raw
 import extras
 import kpi_verification
 import model_accuracy
+import notify
 import stations
 import transform_to_clean
 from logger import get_logger
@@ -54,6 +55,9 @@ def main(offline=False):
             log.exception("could not write the run log")
             status = "ERROR"
     log.info("pipeline finished: %s", status)
+    if status != "OK":
+        reason = stats["error_message"] or f"{stats['kpi_failed']} KPI checks failed"
+        notify.send(f"Weather ETL run {run_id or '(not logged)'}: {status}. {reason}")
     return 0 if status == "OK" else 1
 
 
