@@ -1,13 +1,17 @@
 import json
 import unittest
+from unittest import mock
 
 import pandas as pd
+import requests
 
 import config
 import extras
 import extract_to_raw as ex
 import kpi_verification as kpi
 import model_accuracy as ma
+import notify
+import run_pipeline
 import stations
 import transform_to_clean as tr
 
@@ -218,6 +222,31 @@ class KpiTests(unittest.TestCase):
             conn.close()
         self.assertEqual([tuple(r) for r in rows],
                          [("b", "4.79", "4.8", "FAIL"), ("a", None, "2000-01-01", "FAIL")])
+
+
+TELEGRAM = {"WEATHER_TELEGRAM_TOKEN": "SECRET", "WEATHER_TELEGRAM_CHAT": "1"}
+
+
+class NotifyTests(unittest.TestCase):
+    """No message leaves the machine: requests and the database are replaced."""
+
+    def test_does_nothing_without_settings(self):
+        with mock.patch.dict("os.environ", {}, clear=True), mock.patch("requests.post") as post:
+            self.assertFalse(notify.send("x"))
+        post.assert_not_called()
+
+    def test_send_error_is_logged_without_the_token(self):
+        error = requests.ConnectionError("no route to /botSECRET/sendMessage")
+        post = mock.patch("requests.post", side_effect=error)
+        with mock.patch.dict("os.environ", TELEGRAM), post, self.assertLogs("weather_etl.notify") as logged:
+            self.assertFalse(notify.send("x"))
+        self.assertNotIn("SECRET", " ".join(logged.output))
+
+    def test_failed_run_sends_the_reason(self):
+        database = mock.patch.object(config, "init_db", side_effect=RuntimeError("database down"))
+        with database, mock.patch.object(notify, "send") as send, self.assertLogs("weather_etl.pipeline"):
+            self.assertEqual(run_pipeline.main(), 1)
+        self.assertIn("database down", send.call_args.args[0])
 
 
 if __name__ == "__main__":
