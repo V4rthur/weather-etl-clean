@@ -35,6 +35,14 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: weekday_name
 
+	column next_week =
+			VAR Moment = MAXX ( current_weather, current_weather[observed_at] )
+			VAR FirstDay = DATE ( YEAR ( Moment ), MONTH ( Moment ), DAY ( Moment ) )
+			RETURN IF ( dim_date[date] >= FirstDay && dim_date[date] < FirstDay + 7, 1, 0 )
+		dataType: int64
+		lineageTag: 4692e303-a724-4118-ba9f-cf097fc9e0e3
+		summarizeBy: none
+
 	partition dim_date = m
 		mode: import
 		source =
