@@ -4,5 +4,85 @@
   "displayName": "Trends",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#17181d'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#17181d'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "extrasSlicer0",
+      "target": "extrasCalendar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "extrasSlicer1",
+      "target": "extrasCalendar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "extrasSlicer1",
+      "target": "extras00",
+      "type": "NoFilter"
+    },
+    {
+      "source": "extras00",
+      "target": "extrasCalendar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "extras01",
+      "target": "extrasCalendar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "extras02",
+      "target": "extrasCalendar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "extras03",
+      "target": "extrasCalendar",
+      "type": "NoFilter"
+    }
+  ]
 }

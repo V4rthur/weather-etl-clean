@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pipeline health page mockup</title>
+<style>
+  :root{--bg:#17181d;--card:#25262e;--raised:#30313b;--ink:#f1f3f5;--muted:#a3a8b4;--accent:#cde9ee;--on:#17181d;--good:#3fbf8f;--warn:#e0a21a;--bad:#ee7b7b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0d0e11;color:var(--ink);font:13px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  .note{color:var(--muted);display:flex;gap:10px;align-items:center}
+  #fit{position:relative}
+  #stage{width:1280px;height:720px;background:var(--bg);position:relative;transform-origin:0 0;border-radius:14px;overflow:hidden}
+  .box{position:absolute;background:var(--card);border-radius:14px;padding:12px 14px;overflow:hidden}
+  h1{position:absolute;left:18px;top:12px;font-size:19px;font-weight:600}
+  h2{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  small{color:var(--muted);font-size:11px;font-weight:400}
+  button{font:inherit;color:inherit;background:var(--card);border:0;cursor:pointer;border-radius:4px;height:30px;padding:0 12px}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:600}
+  .tag{position:absolute;left:520px;top:12px;height:28px;display:flex;align-items:center;padding:0 14px;border:1px dashed var(--warn);border-radius:4px;color:var(--warn);font-weight:600}
+  .kpi{display:flex;flex-direction:column;justify-content:center;gap:1px;font-variant-numeric:tabular-nums}
+  .kpi b{font-size:28px;font-weight:600;line-height:1.2}
+  .good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  svg{display:block;font-family:"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  svg text{fill:var(--muted);font-size:10px}
+  svg .val{fill:var(--ink);font-size:11px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:8px}
+  th{background:var(--raised);color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;white-space:nowrap}
+  td{padding:0 8px;height:27px;border-bottom:1px solid #2f3039;white-space:nowrap}
+  .n{text-align:right}
+  .scroll{height:246px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3c47 transparent}
+  .check{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;height:34px;border-bottom:1px solid #2f3039;font-size:12px}
+  .check b{font-variant-numeric:tabular-nums}
+  .check i{font-style:normal;font-weight:700;text-align:center}
+  .check.fail{background:#46282c;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="note">Design mockup of the Pipeline health page, not the Power BI report. Preview:
+  <button data-view="today" aria-pressed="true">as it is today</button><button data-view="broken" aria-pressed="false">when something fails</button></div>
+<div id="fit"><div id="stage"></div></div>
+<script>
+const realRuns = [{"run_id": 1, "started_at": "2026-12-04 00:48:59", "finished_at": "2026-12-04 00:49:05", "status": "OK", "forecast_rows": 42, "clean_rows": 42, "actual_rows": 84, "kpi_passed": 14, "kpi_failed": 0, "error_message": null}, {"run_id": 2, "started_at": "2026-12-04 00:49:23", "finished_at": "2026-12-04 00:49:30", "status": "OK", "forecast_rows": 42, "clean_rows": 42, "actual_rows": 84, "kpi_passed": 14, "kpi_failed": 0, "error_message": null}, {"run_id": 3, "started_at": "2026-12-04 00:49:51", "finished_at": "2026-12-04 00:49:58", "status": "OK", "forecast_rows": 42, "clean_rows": 42, "actual_rows": 84, "kpi_passed": 14, "kpi_failed": 0, "error_message": null}, {"run_id": 4, "started_at": "2026-12-04 00:58:17", "finished_at": "2026-12-04 00:58:27", "status": "OK", "forecast_rows": 42, "clean_rows": 42, "actual_rows": 84, "kpi_passed": 14, "kpi_failed": 0, "error_message": null}, {"run_id": 5, "started_at": "2026-12-04 01:04:49", "finished_at": "2026-12-04 01:05:14", "status": "OK", "forecast_rows": 42, "clean_rows": 42, "actual_rows": 84, "kpi_passed": 14, "kpi_failed": 0, "error_message": null}, {"run_id": 6, "started_at": "2026-12-04 19:30:26", "finished_at": "2026-12-04 19:31:17", "status": "OK", "forecast_rows": 42, "clean_rows": 42, "actual_rows": 84, "kpi_passed": 14, "kpi_failed": 0, "error_message": null}];
+const realChecks = [{"kpi": "total_cities", "computed": "6", "expected": "6", "status": "PASS"}, {"kpi": "latest_tashkent_max_temp", "computed": "7.3", "expected": "7.3", "status": "PASS"}, {"kpi": "latest_samarkand_max_temp", "computed": "4.8", "expected": "4.8", "status": "PASS"}, {"kpi": "average_max_temp", "computed": "4.792857142857143", "expected": "4.7928571428571445", "status": "PASS"}, {"kpi": "hot_days_count", "computed": "0", "expected": "0", "status": "PASS"}, {"kpi": "rainy_days_count", "computed": "22", "expected": "22", "status": "PASS"}, {"kpi": "last_refresh_date", "computed": "2026-12-04", "expected": "2026-12-04", "status": "PASS"}, {"kpi": "row_count", "computed": "42", "expected": "42", "status": "PASS"}, {"kpi": "temp_avg_formula", "computed": "0", "expected": "0", "status": "PASS"}, {"kpi": "temp_range_formula", "computed": "0", "expected": "0", "status": "PASS"}, {"kpi": "is_hot_day_flag", "computed": "0", "expected": "0", "status": "PASS"}, {"kpi": "is_rainy_flag", "computed": "0", "expected": "0", "status": "PASS"}, {"kpi": "null_in_key_columns", "computed": "0", "expected": "0", "status": "PASS"}, {"kpi": "duplicate_city_date", "computed": "0", "expected": "0", "status": "PASS"}];
+const state = {view: "today"};
+const stage = document.getElementById("stage");
+const LOOK = {OK: ["good", "✓", "OK"], KPI_FAIL: ["warn", "!", "Check failed"], ERROR: ["bad", "✕", "Error"], RUNNING: ["", "…", "Running"]};
+const HEX = {good: "#3fbf8f", warn: "#e0a21a", bad: "#ee7b7b", "": "#a3a8b4"};
+const NAMES = {total_cities: "Total cities", latest_tashkent_max_temp: "Latest Tashkent max °C", latest_samarkand_max_temp: "Latest Samarkand max °C",
+  average_max_temp: "Average max °C", hot_days_count: "Hot days", rainy_days_count: "Rainy days", last_refresh_date: "Last refresh date",
+  row_count: "Row count", temp_avg_formula: "Rows with wrong average temp", temp_range_formula: "Rows with wrong temp range",
+  is_hot_day_flag: "Rows with wrong hot flag", is_rainy_flag: "Rows with wrong rainy flag", null_in_key_columns: "Empty key values", duplicate_city_date: "Duplicate city and date"};
+
+// invented failure, only to show how trouble would look
+function data() {
+  if (state.view === "today") return {runs: realRuns, checks: realChecks};
+  const last = realRuns.at(-1);
+  const runs = [...realRuns,
+    {...last, run_id: last.run_id + 1, started_at: "2026-12-05 09:00:02", finished_at: "2026-12-05 09:00:33", status: "ERROR", forecast_rows: 0, clean_rows: 0, actual_rows: 0, kpi_passed: null, kpi_failed: null, error_message: "ConnectionError: Open-Meteo did not answer"},
+    {...last, run_id: last.run_id + 2, started_at: "2026-12-05 09:15:00", finished_at: "2026-12-05 09:15:12", status: "KPI_FAIL", clean_rows: 41, kpi_passed: 12, kpi_failed: 2}];
+  const checks = realChecks.map(c => c.kpi === "row_count" ? {...c, computed: "41", status: "FAIL"} : c.kpi === "rainy_days_count" ? {...c, computed: "21", status: "FAIL"} : c);
+  return {runs, checks};
+}
+
+const at = s => new Date(s.replace(" ", "T"));
+const when = s => at(s).getDate() + " " + at(s).toLocaleDateString("en-US", {month: "short"}) + " " + s.slice(11, 16);
+const secs = r => r.finished_at ? Math.round((at(r.finished_at) - at(r.started_at)) / 1000) : 0;
+const num = v => { const n = Number(v); return Number.isFinite(n) && String(v).includes(".") ? n.toFixed(2) : v; };
+const box = (x, y, w, h, html, cls = "") => `<section class="box ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</section>`;
+
+function cards({runs, checks}) {
+  const last = runs.at(-1), [tone, mark, word] = LOOK[last.status];
+  const ok = runs.filter(r => r.status === "OK").length, passed = checks.filter(c => c.status === "PASS").length;
+  const hours = Math.max(0, Math.round((new Date() - at(last.finished_at)) / 3600000));
+  const sorted = runs.map(secs).sort((a, b) => a - b), middle = Math.round((sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2);
+  const age = state.view === "broken" ? "" : hours > 24 ? ` · <span class="warn">! ${hours} h ago</span>` : ` · ${hours} h ago`;
+  const items = [
+    [`<b class="${tone}">${mark} ${word}</b>`, `Last run · ${when(last.finished_at)}${age}`],
+    [`<b class="${passed === checks.length ? "good" : "warn"}">${passed} of ${checks.length}</b>`, "Checks passed on the last run"],
+    [`<b>${ok} of ${runs.length}</b>`, `Runs that succeeded · ${Math.round(ok / runs.length * 100)}%`],
+    [`<b>${last.clean_rows}</b>`, `Clean rows loaded · ${last.actual_rows} actual rows`],
+    [`<b>${secs(last)} s</b>`, `Last run took · typical ${middle} s`]];
+  return items.map(([a, b], i) => box(16 + i * 251, 56, 243, 100, a + `<small>${b}</small>`, "kpi")).join("");
+}
+
+function history({runs}) {
+  const shown = runs.slice(-20), most = Math.max(...shown.map(secs), 1), step = Math.min(96, 760 / shown.length), wide = Math.min(44, step - 8);
+  const bars = shown.map((r, i) => {
+    const [tone, mark, word] = LOOK[r.status], h = Math.max(4, secs(r) / most * 112), x = 20 + i * step;
+    return `<g><title>Run ${r.run_id}, ${when(r.started_at)}: ${word}, ${secs(r)} s</title><rect x="${x}" y="${136 - h}" width="${wide}" height="${h}" rx="4" fill="${HEX[tone]}"/>
+      <text class="val" x="${x + wide / 2}" y="${130 - h}" text-anchor="middle">${secs(r)} s</text>
+      <text x="${x + wide / 2}" y="153" text-anchor="middle" style="fill:${HEX[tone]};font-size:13px;font-weight:700">${mark}</text>
+      <text x="${x + wide / 2}" y="168" text-anchor="middle">${when(r.started_at).slice(0, -6)}</text><text x="${x + wide / 2}" y="180" text-anchor="middle">${r.started_at.slice(11, 16)}</text></g>`;
+  }).join("");
+  return box(16, 166, 800, 236, `<h2>Run history <small>bar height = seconds taken · ✓ OK · ! check failed · ✕ error · last 20 runs</small></h2>
+    <svg width="772" height="186" style="margin-top:6px" role="img" aria-label="duration and result of each run"><line x1="10" x2="766" y1="136" y2="136" stroke="#8b8f9c"/>${bars}</svg>`);
+}
+
+function log({runs}) {
+  const body = [...runs].reverse().map(r => {
+    const [tone, mark, word] = LOOK[r.status];
+    return `<tr><td class="n">${r.run_id}</td><td>${when(r.started_at)}</td><td class="${tone}"><b>${mark} ${word}</b></td><td class="n">${r.forecast_rows ?? "—"}</td><td class="n">${r.clean_rows ?? "—"}</td><td class="n">${r.actual_rows ?? "—"}</td>
+      <td class="n">${r.kpi_passed ?? "—"}</td><td class="n">${r.kpi_failed ?? "—"}</td><td style="white-space:normal;line-height:1.2">${r.error_message ?? ""}</td></tr>`;
+  }).join("");
+  return box(16, 412, 800, 292, `<h2>Run log <small>newest first</small></h2><div class="scroll" style="margin-top:0"><table><thead><tr><th class="n">run</th><th>started</th><th>result</th><th class="n">forecast</th><th class="n">clean</th><th class="n">actual</th><th class="n">passed</th><th class="n">failed</th><th style="width:220px">error</th></tr></thead><tbody>${body}</tbody></table></div>`);
+}
+
+function checklist({checks}) {
+  const list = [...checks].sort((a, b) => (a.status === "PASS") - (b.status === "PASS"));
+  return box(828, 166, 436, 538, `<h2>Checks on the last run <small>failed ones move to the top</small></h2><div style="margin-top:8px">${list.map(c => {
+    const pass = c.status === "PASS";
+    return `<div class="check ${pass ? "" : "fail"}"><i class="${pass ? "good" : "bad"}">${pass ? "✓" : "✕"}</i><span>${NAMES[c.kpi] ?? c.kpi}</span><span style="padding-right:6px"><b>${num(c.computed)}</b>${pass ? "" : ` <small style="color:var(--ink)">expected ${num(c.expected)}</small>`}</span></div>`;
+  }).join("")}</div>`);
+}
+
+function render() {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  const d = data();
+  stage.innerHTML = `<h1>Pipeline health <small style="margin-left:10px">did the data load, and can you trust it?</small></h1>
+    ${state.view === "broken" ? '<div class="tag">Invented failure, to show the layout</div>' : ""}
+    <small style="position:absolute;right:18px;top:19px">Times are local to the computer that ran the pipeline.</small>` + cards(d) + history(d) + log(d) + checklist(d);
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button");
+  if (el) { state.view = el.dataset.view; render(); }
+});
+function fit() {
+  const k = Math.min(1, (innerWidth - 20) / 1280), f = document.getElementById("fit");
+  stage.style.transform = `scale(${k})`; f.style.width = 1280 * k + "px"; f.style.height = 720 * k + "px";
+}
+addEventListener("resize", fit);
+fit(); render();
+</script>
+</body>
+</html>

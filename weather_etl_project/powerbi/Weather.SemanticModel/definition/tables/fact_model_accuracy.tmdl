@@ -24,6 +24,118 @@ table fact_model_accuracy
 			RETURN IF ( ISEMPTY ( f ), "No comparable data for this selection", CONCATENATEX ( best, fact_model_accuracy[model_name], " and " ) & " has the lowest max temperature error (" & FORMAT ( MINX ( best, [@e] ), "0.00" ) & " °C)" )
 		lineageTag: e10557df-780b-4783-a540-31095fea9e35
 
+	measure 'Winner Cell' =
+			VAR Scored = FILTER ( ADDCOLUMNS ( VALUES ( fact_model_accuracy[model_name] ), "@e", [Model MAE Max Temp] ), NOT ISBLANK ( [@e] ) )
+			VAR Least = MINX ( Scored, [@e] )
+			VAR Winner = MAXX ( TOPN ( 1, Scored, [@e], ASC, fact_model_accuracy[model_name], ASC ), fact_model_accuracy[model_name] )
+			VAR Gap = MINX ( FILTER ( Scored, fact_model_accuracy[model_name] <> Winner ), [@e] ) - Least
+			VAR Hue = SWITCH ( Winner, "ECMWF", "%233987e5", "GFS", "%23c98500", "ICON", "%23199e70" )
+			VAR Tint = SWITCH ( Winner, "ECMWF", "%23253b58", "GFS", "%234a3a1e", "ICON", "%231f4238" )
+			VAR IconArt = SWITCH ( Winner, "ECMWF", "M6 0L12 6L6 12L0 6z", "GFS", "M2 0L6 4L10 0L12 2L8 6L12 10L10 12L6 8L2 12L0 10L4 6L0 2z", "ICON", "M6 0a6 6 0 1 0 .01 0zM6 3a3 3 0 1 1-.01 0z" )
+			VAR IconX = SWITCH ( Winner, "ECMWF", 20, "GFS", 30, 27 )
+			RETURN
+			IF ( HASONEVALUE ( dim_city[city] ) && HASONEVALUE ( fact_model_accuracy[lead_label] ) && NOT ISBLANK ( Least ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='110' height='43' viewBox='0 0 110 43' font-family='Segoe UI'>"
+			    & "<rect width='110' height='43' rx='6' fill='" & Tint & "'/><rect width='5' height='43' rx='2' fill='" & Hue & "'/>"
+			    & "<path transform='translate(" & IconX & ",8)' d='" & IconArt & "' fill='" & Hue & "' fill-rule='evenodd'/>"
+			    & "<text x='64' y='19' text-anchor='middle' font-size='13' font-weight='bold' fill='%23f1f3f5'>" & Winner & "</text>"
+			    & "<text x='57' y='35' text-anchor='middle' font-size='11' fill='%23e4e7ec'>" & FORMAT ( Least, "0.00", "en-US" ) & "° · by "
+			    & IF ( Gap < 0.005, "&lt;0.01", FORMAT ( Gap, "0.00", "en-US" ) ) & "</text></svg>" )
+		dataCategory: ImageUrl
+		lineageTag: dd34b842-09fc-524e-a31a-7301389f910b
+
+	measure 'Month Cell' =
+			VAR Mine = [Model MAE Max Temp]
+			VAR Newest = CALCULATE ( MAX ( fact_model_accuracy[month_start] ), ALL ( fact_model_accuracy ) )
+			VAR Grid = ADDCOLUMNS ( SUMMARIZE ( ALLSELECTED ( fact_model_accuracy ), fact_model_accuracy[model_label], fact_model_accuracy[month_start] ), "@e", [Model MAE Max Temp] )
+			VAR Low = MINX ( Grid, [@e] )
+			VAR High = MAXX ( Grid, [@e] )
+			VAR ColumnKey = SELECTEDVALUE ( fact_model_accuracy[month_start] )
+			VAR ColumnLow = MINX ( FILTER ( Grid, fact_model_accuracy[month_start] = ColumnKey ), [@e] )
+			VAR Share = DIVIDE ( Mine - Low, High - Low, 0 )
+			VAR Best = Mine <= ColumnLow + 0.000001
+			RETURN
+			IF ( HASONEVALUE ( fact_model_accuracy[model_label] ) && HASONEVALUE ( fact_model_accuracy[month_start] ) && NOT ISBLANK ( Mine ) && SELECTEDVALUE ( fact_model_accuracy[month_start] ) >= EDATE ( Newest, -12 ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='42' viewBox='0 0 46 42' font-family='Segoe UI'>"
+			    & "<rect x='1' y='1' width='44' height='40' rx='6' fill='rgb(" & ROUND ( 40 + 12 * Share, 0 ) & "," & ROUND ( 48 + 74 * Share, 0 ) & "," & ROUND ( 56 + 88 * Share, 0 ) & ")'"
+			    & IF ( Best, " stroke='%23cde9ee' stroke-width='1.5'" ) & "/>"
+			    & "<text x='23' y='26' text-anchor='middle' font-size='12' fill='%23f1f3f5'" & IF ( Best, " font-weight='bold'" ) & ">" & FORMAT ( Mine, "0.00", "en-US" ) & "</text></svg>" )
+		dataCategory: ImageUrl
+		lineageTag: 930c1001-b160-55ea-ab0c-d663e6f20c8c
+
+	measure 'Lead Cell' =
+			VAR Mine = [Model MAE Max Temp]
+			VAR Grid = ADDCOLUMNS ( SUMMARIZE ( ALLSELECTED ( fact_model_accuracy ), fact_model_accuracy[model_label], fact_model_accuracy[days_ahead] ), "@e", [Model MAE Max Temp] )
+			VAR Low = MINX ( Grid, [@e] )
+			VAR High = MAXX ( Grid, [@e] )
+			VAR ColumnKey = SELECTEDVALUE ( fact_model_accuracy[days_ahead] )
+			VAR ColumnLow = MINX ( FILTER ( Grid, fact_model_accuracy[days_ahead] = ColumnKey ), [@e] )
+			VAR Share = DIVIDE ( Mine - Low, High - Low, 0 )
+			VAR Best = Mine <= ColumnLow + 0.000001
+			RETURN
+			IF ( HASONEVALUE ( fact_model_accuracy[model_label] ) && HASONEVALUE ( fact_model_accuracy[days_ahead] ) && NOT ISBLANK ( Mine ),
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='42' viewBox='0 0 46 42' font-family='Segoe UI'>"
+			    & "<rect x='1' y='1' width='44' height='40' rx='6' fill='rgb(" & ROUND ( 40 + 12 * Share, 0 ) & "," & ROUND ( 48 + 74 * Share, 0 ) & "," & ROUND ( 56 + 88 * Share, 0 ) & ")'"
+			    & IF ( Best, " stroke='%23cde9ee' stroke-width='1.5'" ) & "/>"
+			    & "<text x='23' y='26' text-anchor='middle' font-size='12' fill='%23f1f3f5'" & IF ( Best, " font-weight='bold'" ) & ">" & FORMAT ( Mine, "0.00", "en-US" ) & "</text></svg>" )
+		dataCategory: ImageUrl
+		lineageTag: ac6ce5d6-9435-5838-b174-c017ed19276b
+
+	measure 'Model Scoreboard' =
+			VAR A0 = CALCULATE ( [Model MAE Max Temp], fact_model_accuracy[model] = "ecmwf_ifs025" )
+			VAR A1 = CALCULATE ( [Model MAE Max Temp], fact_model_accuracy[model] = "gfs_seamless" )
+			VAR A2 = CALCULATE ( [Model MAE Max Temp], fact_model_accuracy[model] = "icon_seamless" )
+			VAR AMost = MAX ( 0.000001, MAX ( ABS ( A0 ), MAX ( ABS ( A1 ), ABS ( A2 ) ) ) )
+			VAR ATop = MIN ( A0, MIN ( A1, A2 ) )
+			VAR B0 = CALCULATE ( [Model MAE Min Temp], fact_model_accuracy[model] = "ecmwf_ifs025" )
+			VAR B1 = CALCULATE ( [Model MAE Min Temp], fact_model_accuracy[model] = "gfs_seamless" )
+			VAR B2 = CALCULATE ( [Model MAE Min Temp], fact_model_accuracy[model] = "icon_seamless" )
+			VAR BMost = MAX ( 0.000001, MAX ( ABS ( B0 ), MAX ( ABS ( B1 ), ABS ( B2 ) ) ) )
+			VAR BTop = MIN ( B0, MIN ( B1, B2 ) )
+			VAR C0 = CALCULATE ( [Model Rain Hit Rate], fact_model_accuracy[model] = "ecmwf_ifs025" )
+			VAR C1 = CALCULATE ( [Model Rain Hit Rate], fact_model_accuracy[model] = "gfs_seamless" )
+			VAR C2 = CALCULATE ( [Model Rain Hit Rate], fact_model_accuracy[model] = "icon_seamless" )
+			VAR CMost = MAX ( 0.000001, MAX ( ABS ( C0 ), MAX ( ABS ( C1 ), ABS ( C2 ) ) ) )
+			VAR CTop = MAX ( C0, MAX ( C1, C2 ) )
+			VAR D0 = CALCULATE ( [Model Bias Max Temp], fact_model_accuracy[model] = "ecmwf_ifs025" )
+			VAR D1 = CALCULATE ( [Model Bias Max Temp], fact_model_accuracy[model] = "gfs_seamless" )
+			VAR D2 = CALCULATE ( [Model Bias Max Temp], fact_model_accuracy[model] = "icon_seamless" )
+			VAR DMost = MAX ( 0.000001, MAX ( ABS ( D0 ), MAX ( ABS ( D1 ), ABS ( D2 ) ) ) )
+			VAR DTop = MIN ( ABS ( D0 ), MIN ( ABS ( D1 ), ABS ( D2 ) ) )
+			RETURN
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='436' height='362' viewBox='0 0 436 362' font-family='Segoe UI'><text x='14' y='23' font-size='14' font-weight='bold' fill='%23f1f3f5'>Scoreboard</text><text x='422' y='23' text-anchor='end' font-size='11' fill='%23a3a8b4'>follows the buttons</text>"
+			& "<text x='14' y='46' font-size='11' font-weight='bold' fill='%23a3a8b4'>Average miss, daily max (lower is better)</text>"
+			& "<path transform='translate(14,56)' d='M6 0L12 6L6 12L0 6z' fill='%233987e5' fill-rule='evenodd'/><text x='32' y='66' font-size='12' fill='%23f1f3f5'>ECMWF</text>"
+			& IF ( NOT ISBLANK ( A0 ), "<rect x='92' y='56' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( A0 ), AMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%233987e5'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( A0 ), AMost ) * 210, 0 ) ) ) & "' y='66' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( A0, "0.00", "en-US" ) & "°" & "</tspan>" & IF ( A0 = ATop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,75)' d='M2 0L6 4L10 0L12 2L8 6L12 10L10 12L6 8L2 12L0 10L4 6L0 2z' fill='%23c98500' fill-rule='evenodd'/><text x='32' y='85' font-size='12' fill='%23f1f3f5'>GFS</text>"
+			& IF ( NOT ISBLANK ( A1 ), "<rect x='92' y='75' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( A1 ), AMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23c98500'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( A1 ), AMost ) * 210, 0 ) ) ) & "' y='85' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( A1, "0.00", "en-US" ) & "°" & "</tspan>" & IF ( A1 = ATop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,94)' d='M6 0a6 6 0 1 0 .01 0zM6 3a3 3 0 1 1-.01 0z' fill='%23199e70' fill-rule='evenodd'/><text x='32' y='104' font-size='12' fill='%23f1f3f5'>ICON</text>"
+			& IF ( NOT ISBLANK ( A2 ), "<rect x='92' y='94' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( A2 ), AMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23199e70'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( A2 ), AMost ) * 210, 0 ) ) ) & "' y='104' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( A2, "0.00", "en-US" ) & "°" & "</tspan>" & IF ( A2 = ATop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<text x='14' y='124' font-size='11' font-weight='bold' fill='%23a3a8b4'>Average miss, daily min (lower is better)</text>"
+			& "<path transform='translate(14,134)' d='M6 0L12 6L6 12L0 6z' fill='%233987e5' fill-rule='evenodd'/><text x='32' y='144' font-size='12' fill='%23f1f3f5'>ECMWF</text>"
+			& IF ( NOT ISBLANK ( B0 ), "<rect x='92' y='134' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( B0 ), BMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%233987e5'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( B0 ), BMost ) * 210, 0 ) ) ) & "' y='144' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( B0, "0.00", "en-US" ) & "°" & "</tspan>" & IF ( B0 = BTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,153)' d='M2 0L6 4L10 0L12 2L8 6L12 10L10 12L6 8L2 12L0 10L4 6L0 2z' fill='%23c98500' fill-rule='evenodd'/><text x='32' y='163' font-size='12' fill='%23f1f3f5'>GFS</text>"
+			& IF ( NOT ISBLANK ( B1 ), "<rect x='92' y='153' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( B1 ), BMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23c98500'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( B1 ), BMost ) * 210, 0 ) ) ) & "' y='163' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( B1, "0.00", "en-US" ) & "°" & "</tspan>" & IF ( B1 = BTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,172)' d='M6 0a6 6 0 1 0 .01 0zM6 3a3 3 0 1 1-.01 0z' fill='%23199e70' fill-rule='evenodd'/><text x='32' y='182' font-size='12' fill='%23f1f3f5'>ICON</text>"
+			& IF ( NOT ISBLANK ( B2 ), "<rect x='92' y='172' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( B2 ), BMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23199e70'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( B2 ), BMost ) * 210, 0 ) ) ) & "' y='182' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( B2, "0.00", "en-US" ) & "°" & "</tspan>" & IF ( B2 = BTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<text x='14' y='202' font-size='11' font-weight='bold' fill='%23a3a8b4'>Rain or dry called right (higher is better)</text>"
+			& "<path transform='translate(14,212)' d='M6 0L12 6L6 12L0 6z' fill='%233987e5' fill-rule='evenodd'/><text x='32' y='222' font-size='12' fill='%23f1f3f5'>ECMWF</text>"
+			& IF ( NOT ISBLANK ( C0 ), "<rect x='92' y='212' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( C0 ), CMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%233987e5'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( C0 ), CMost ) * 210, 0 ) ) ) & "' y='222' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( C0 * 100, "0", "en-US" ) & "%25" & "</tspan>" & IF ( C0 = CTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,231)' d='M2 0L6 4L10 0L12 2L8 6L12 10L10 12L6 8L2 12L0 10L4 6L0 2z' fill='%23c98500' fill-rule='evenodd'/><text x='32' y='241' font-size='12' fill='%23f1f3f5'>GFS</text>"
+			& IF ( NOT ISBLANK ( C1 ), "<rect x='92' y='231' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( C1 ), CMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23c98500'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( C1 ), CMost ) * 210, 0 ) ) ) & "' y='241' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( C1 * 100, "0", "en-US" ) & "%25" & "</tspan>" & IF ( C1 = CTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,250)' d='M6 0a6 6 0 1 0 .01 0zM6 3a3 3 0 1 1-.01 0z' fill='%23199e70' fill-rule='evenodd'/><text x='32' y='260' font-size='12' fill='%23f1f3f5'>ICON</text>"
+			& IF ( NOT ISBLANK ( C2 ), "<rect x='92' y='250' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( C2 ), CMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23199e70'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( C2 ), CMost ) * 210, 0 ) ) ) & "' y='260' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( C2 * 100, "0", "en-US" ) & "%25" & "</tspan>" & IF ( C2 = CTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<text x='14' y='280' font-size='11' font-weight='bold' fill='%23a3a8b4'>Bias, daily max (+ too warm, − too cold)</text>"
+			& "<path transform='translate(14,290)' d='M6 0L12 6L6 12L0 6z' fill='%233987e5' fill-rule='evenodd'/><text x='32' y='300' font-size='12' fill='%23f1f3f5'>ECMWF</text>"
+			& IF ( NOT ISBLANK ( D0 ), "<rect x='92' y='290' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( D0 ), DMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%233987e5'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( D0 ), DMost ) * 210, 0 ) ) ) & "' y='300' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( D0, "+0.00;−0.00;0.00", "en-US" ) & "°" & "</tspan>" & IF ( ABS ( D0 ) = DTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,309)' d='M2 0L6 4L10 0L12 2L8 6L12 10L10 12L6 8L2 12L0 10L4 6L0 2z' fill='%23c98500' fill-rule='evenodd'/><text x='32' y='319' font-size='12' fill='%23f1f3f5'>GFS</text>"
+			& IF ( NOT ISBLANK ( D1 ), "<rect x='92' y='309' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( D1 ), DMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23c98500'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( D1 ), DMost ) * 210, 0 ) ) ) & "' y='319' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( D1, "+0.00;−0.00;0.00", "en-US" ) & "°" & "</tspan>" & IF ( ABS ( D1 ) = DTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "<path transform='translate(14,328)' d='M6 0a6 6 0 1 0 .01 0zM6 3a3 3 0 1 1-.01 0z' fill='%23199e70' fill-rule='evenodd'/><text x='32' y='338' font-size='12' fill='%23f1f3f5'>ICON</text>"
+			& IF ( NOT ISBLANK ( D2 ), "<rect x='92' y='328' width='" & MAX ( 2, ROUND ( DIVIDE ( ABS ( D2 ), DMost ) * 210, 0 ) ) & "' height='12' rx='3' fill='%23199e70'/><text x='" & ( 98 + MAX ( 2, ROUND ( DIVIDE ( ABS ( D2 ), DMost ) * 210, 0 ) ) ) & "' y='338' font-size='12' fill='%23f1f3f5'><tspan font-weight='bold'>" & FORMAT ( D2, "+0.00;−0.00;0.00", "en-US" ) & "°" & "</tspan>" & IF ( ABS ( D2 ) = DTop, "<tspan dx='6' font-size='11' fill='%23cde9ee'>★ best</tspan>" ) & "</text>" )
+			& "</svg>"
+		dataCategory: ImageUrl
+		lineageTag: 559ae7af-6494-505c-abf4-8d9c869ae05c
+
 	column city
 		dataType: string
 		lineageTag: 37dad6ea-c87e-5265-8ac8-3f43b595f2e2
@@ -124,6 +236,22 @@ table fact_model_accuracy
 	column model_name = SWITCH ( fact_model_accuracy[model], "ecmwf_ifs025", "ECMWF", "gfs_seamless", "GFS", "icon_seamless", "ICON", fact_model_accuracy[model] )
 		dataType: string
 		lineageTag: 7ac9f83c-bbf0-4150-ade2-62d1611b4695
+		summarizeBy: none
+
+	column model_label = SWITCH ( fact_model_accuracy[model_name], "ECMWF", "ECMWF  ◆", "GFS", "GFS  ✕", "ICON", "ICON  ◎", fact_model_accuracy[model_name] )
+		dataType: string
+		lineageTag: bd213e64-4ec2-5529-b2b8-1b35582e50d1
+		summarizeBy: none
+
+	column lead_label = fact_model_accuracy[days_ahead] & IF ( fact_model_accuracy[days_ahead] = 1, " day", " days" )
+		dataType: string
+		lineageTag: b5939b06-fb9f-5154-bb9a-891a58be4805
+		summarizeBy: none
+
+	column month_start = DATE ( YEAR ( fact_model_accuracy[forecast_date] ), MONTH ( fact_model_accuracy[forecast_date] ), 1 )
+		dataType: dateTime
+		formatString: mmm ’yy
+		lineageTag: 7bd007e1-39c4-5726-aff1-ac7b5f88a93a
 		summarizeBy: none
 
 	partition fact_model_accuracy = m

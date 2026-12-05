@@ -35,7 +35,7 @@ def main(offline=False):
                          config.tashkent_now())
         stats["forecast_rows"] = extract_to_raw.run(offline=offline, run_id=run_id)
         stats["clean_rows"] = transform_to_clean.run()
-        stats["kpi_passed"], stats["kpi_failed"] = kpi_verification.run()
+        stats["kpi_passed"], stats["kpi_failed"] = kpi_verification.run(run_id=run_id)
         # Last, so an archive outage cannot block the forecast, which cannot be fetched again later.
         stats["actual_rows"] = extract_to_raw.run_actuals(offline=offline, run_id=run_id)
         if not offline:

@@ -4,5 +4,110 @@
   "displayName": "Models",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#17181d'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#17181d'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "modelsCity",
+      "target": "modelsWinner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsDays",
+      "target": "modelsWinner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsDays",
+      "target": "modelsLeads",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsWinner",
+      "target": "modelsScore",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsWinner",
+      "target": "modelsMonths",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsWinner",
+      "target": "modelsLeads",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsMonths",
+      "target": "modelsWinner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsMonths",
+      "target": "modelsScore",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsMonths",
+      "target": "modelsLeads",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsLeads",
+      "target": "modelsWinner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsLeads",
+      "target": "modelsScore",
+      "type": "NoFilter"
+    },
+    {
+      "source": "modelsLeads",
+      "target": "modelsMonths",
+      "type": "NoFilter"
+    }
+  ]
 }

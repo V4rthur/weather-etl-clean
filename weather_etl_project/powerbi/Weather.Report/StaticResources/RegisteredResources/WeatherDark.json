@@ -1,0 +1,387 @@
+{
+  "name": "WeatherDark",
+  "dataColors": [
+    "#7fc4d2",
+    "#f2b63d",
+    "#cde9ee",
+    "#e07a5f",
+    "#81b29a",
+    "#b59ad6",
+    "#56b4e9",
+    "#f1f3f5"
+  ],
+  "background": "#25262e",
+  "secondaryBackground": "#30313b",
+  "foreground": "#f1f3f5",
+  "tableAccent": "#7fc4d2",
+  "foregroundNeutralSecondary": "#a3a8b4",
+  "backgroundLight": "#30313b",
+  "backgroundNeutral": "#3a3c47",
+  "textClasses": {
+    "callout": {
+      "color": "#f1f3f5"
+    },
+    "title": {
+      "color": "#f1f3f5"
+    },
+    "header": {
+      "color": "#f1f3f5"
+    },
+    "label": {
+      "color": "#a3a8b4"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#17181d"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#17181d"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#25262e"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": false,
+            "radius": 12
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#a3a8b4"
+              }
+            },
+            "titleColor": {
+              "solid": {
+                "color": "#a3a8b4"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#a3a8b4"
+              }
+            },
+            "titleColor": {
+              "solid": {
+                "color": "#a3a8b4"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#a3a8b4"
+              }
+            }
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "categoryLabels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#a3a8b4"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "values": [
+          {
+            "backColorPrimary": {
+              "solid": {
+                "color": "#25262e"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#2b2c35"
+              }
+            },
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "columnHeaders": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#30313b"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "grid": [
+          {
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            },
+            "gridVerticalColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            },
+            "outlineColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            }
+          }
+        ],
+        "total": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#30313b"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "values": [
+          {
+            "backColorPrimary": {
+              "solid": {
+                "color": "#25262e"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#2b2c35"
+              }
+            },
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "columnHeaders": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#30313b"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "rowHeaders": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#30313b"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ],
+        "grid": [
+          {
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            },
+            "gridVerticalColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            },
+            "outlineColor": {
+              "solid": {
+                "color": "#3a3c47"
+              }
+            }
+          }
+        ],
+        "subTotals": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#30313b"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#25262e"
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#30313b"
+              }
+            }
+          }
+        ],
+        "date": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#30313b"
+              }
+            }
+          }
+        ],
+        "numericInputStyle": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#f1f3f5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#30313b"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "textbox": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

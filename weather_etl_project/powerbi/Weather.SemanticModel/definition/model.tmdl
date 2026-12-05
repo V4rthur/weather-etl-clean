@@ -13,6 +13,7 @@ ref table dim_date
 ref table fact_forecast_accuracy
 ref table fact_model_accuracy
 ref table etl_run
+ref table kpi_result
 ref table current_weather
 ref table hourly_forecast
 ref table daily_extra

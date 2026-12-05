@@ -1,0 +1,48 @@
+table kpi_result
+	lineageTag: c5baf5a2-4d77-5bc7-891b-bf49dc747a26
+
+	column run_id
+		dataType: int64
+		lineageTag: c1015c0b-5a14-54cd-885b-ade1c9f47d6e
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column check_order
+		dataType: int64
+		lineageTag: 6cef4087-345a-522d-834d-e5f4a2c492a0
+		summarizeBy: none
+		sourceColumn: check_order
+
+	column kpi
+		dataType: string
+		lineageTag: ec76a7d2-5c56-5ccb-8544-fbfd69242fb2
+		summarizeBy: none
+		sourceColumn: kpi
+
+	column computed
+		dataType: string
+		lineageTag: ac7b7605-cd84-5d73-967d-897bee324ecb
+		summarizeBy: none
+		sourceColumn: computed
+
+	column expected
+		dataType: string
+		lineageTag: f4cdf297-07e6-54f2-80ba-b18b093545d3
+		summarizeBy: none
+		sourceColumn: expected
+
+	column status
+		dataType: string
+		lineageTag: 6f35efc5-4d19-5a4b-a618-9356dbc21539
+		summarizeBy: none
+		sourceColumn: status
+
+	partition kpi_result = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema="dbo", Item="kpi_result"]}[Data]
+				in
+				    Data
+
