@@ -249,7 +249,8 @@ class NotifyTests(unittest.TestCase):
         self.assertIn("database down", send.call_args.args[0])
 
     def test_weather_blocks_follow_city_order_and_skip_missing_values(self):
-        rows = [("Samarkand", None, -0.4, 9.4, "Clear", None, 12.0), ("Tashkent", 7.2, 3.0, 12.0, "Rain", 80, 20.4)]
+        rows = [("Samarkand", None, -0.4, 9.4, "Clear", None, 12.0, 0.0),
+                ("Tashkent", 7.2, 3.0, 12.0, "Rain", 80, 20.4, 2.0)]
         text = notify.format_weather(config.tashkent_now().date(), rows)
         self.assertIn("🌧️ <b>TASHKENT</b> · Rain\nNow <b>7°</b>  ·  Low 3°  ·  High 12°\n"
                       "Precipitation 80%  ·  Wind 20 km/h", text)
@@ -257,6 +258,19 @@ class NotifyTests(unittest.TestCase):
         self.assertIn("Precipitation likely in <b>1 of 2</b> cities\nWarmest: Tashkent, high 12°\n"
                       "Coldest: Samarkand, low 0°", text)
         self.assertLess(text.index("TASHKENT"), text.index("SAMARKAND"))
+
+    def test_warnings_start_at_their_thresholds(self):
+        calm = ("Bukhara", 1, -4.9, 37.9, "Clear", 0, 39.9, 9.9)
+        self.assertEqual(notify.format_warnings([calm]), "")
+        text = notify.format_warnings([calm, ("Nukus", 1, -5.0, 38.0, "Snow", 0, 40.0, 10.0)])
+        for line in ("Hard frost: Nukus -5°", "Extreme heat: Nukus 38°", "Heavy precipitation: Nukus 10 mm",
+                     "Strong wind: Nukus 40 km/h"):
+            self.assertIn(line, text)
+        self.assertNotIn("Bukhara", text)
+        message = notify.format_weather(config.tashkent_now(), [calm, ("Nukus", 1, -9, 0, "Snow", 0, 1, 0)])
+        self.assertTrue(message.startswith("<blockquote>⚠️ <b>WEATHER WARNINGS</b>"))
+        self.assertIn("<b>NUKUS</b> · Snow  ⚠️", message)
+        self.assertIn("<b>BUKHARA</b> · Clear\n", message)
 
     def test_failure_reason_is_escaped(self):
         self.assertIn("&lt;urlopen error&gt;", notify.failure_report(5, "ERROR", "<urlopen error>"))

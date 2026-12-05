@@ -94,8 +94,10 @@ The task runs while you are logged on; a missed start runs as soon as possible. 
 
 ### Telegram messages (optional)
 
-After a successful run a Telegram message summarises today's weather (cities likely to get precipitation, warmest and
-coldest), then shows a card per city: conditions, current, low and high temperature, chance of precipitation and wind. A run that ends with a failed check or an error sends the reason. Create a bot with
+After a successful run a Telegram message starts with a warnings card when needed: hard frost (low of -5 °C or less),
+extreme heat (high of 38 °C or more), heavy precipitation (10 mm or more) or strong wind (40 km/h or more). It then
+summarises today's weather (cities likely to get precipitation, warmest and coldest) and shows a card per city, marked
+if a warning applies: conditions, current, low and high temperature, chance of precipitation and wind. A run that ends with a failed check or an error sends the reason. Create a bot with
 [@BotFather](https://t.me/BotFather), send it a message, and read your chat id from
 `https://api.telegram.org/bot<token>/getUpdates`. Then set both user environment variables
 (`WEATHER_TELEGRAM_TOKEN`, `WEATHER_TELEGRAM_CHAT`), sign out and in so the scheduled task sees them, and test from
