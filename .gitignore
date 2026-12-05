@@ -4,3 +4,9 @@ weather_etl_project/kpi_results.csv
 .superpowers/
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+
+# kept locally, not published
+docs/superpowers/
+weather_etl_project/powerbi/mockup/
+weather_etl_project/screenshots/
+.env

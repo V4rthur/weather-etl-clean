@@ -202,3 +202,7 @@ weather_etl_project/
 
 - Weather forecasts, archive and previous model runs: [Open-Meteo](https://open-meteo.com/) (free, no API key)
 - Station observations: [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) METAR archive
+
+## License
+
+The code is released under the [MIT License](LICENSE). Weather data belongs to its providers and keeps their terms.
