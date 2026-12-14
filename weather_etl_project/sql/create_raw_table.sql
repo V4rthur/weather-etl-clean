@@ -23,3 +23,8 @@ FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY city, forecast_date ORDER BY loa
       FROM dbo.raw_weather_data) AS r
 WHERE rn = 1 AND temp_max IS NOT NULL AND temp_min IS NOT NULL AND precipitation IS NOT NULL
       AND windspeed_max IS NOT NULL AND weathercode IS NOT NULL');
+
+-- The current forecast window: days from the date of the latest load onward (7 days after a normal run).
+EXEC(N'CREATE OR ALTER VIEW dbo.vw_raw_current AS
+SELECT * FROM dbo.vw_raw_latest
+WHERE forecast_date >= (SELECT CAST(MAX(loaded_at) AS date) FROM dbo.vw_raw_latest)');

@@ -143,8 +143,9 @@ Without the variables nothing is sent. Keep the token out of the repository.
 
 Seven KPIs (city count, latest maximum temperature in Tashkent and in Samarkand, average maximum temperature, hot days,
 rainy days, last refresh date) are checked two ways. Seven integrity checks cover row count, formulas, flags, nulls and
-duplicates. Results are written to `kpi_results.csv` and to the `kpi_result` table. "Latest" means the last forecast
-date in the data.
+duplicates. Results are written to `kpi_results.csv` and to the `kpi_result` table. The KPIs and the dashboard KPI
+cards describe the current forecast: days from the date of the latest load onward (seven days after a normal run).
+Older days stay in the clean table for the trend pages. "Latest" means the last forecast date in the data.
 
 ```powershell
 python tests.py
