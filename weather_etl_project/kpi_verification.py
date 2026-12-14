@@ -33,7 +33,15 @@ def expected_values(conn):
     return values
 
 
+def current_window(clean):
+    """Days from the date of the latest load onward: the forecast the KPIs describe."""
+    first_day = pd.Timestamp(clean["loaded_at"].max()).date()
+    return clean[clean["forecast_date"] >= first_day]
+
+
 def computed_values(clean):
+    clean = current_window(clean)
+
     def latest_max(city):
         rows = clean[clean["city"] == city]
         return None if rows.empty else float(rows.loc[rows["forecast_date"].idxmax(), "temp_max"])

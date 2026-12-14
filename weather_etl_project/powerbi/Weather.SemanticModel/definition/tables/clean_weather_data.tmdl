@@ -1,7 +1,17 @@
 table clean_weather_data
 	lineageTag: b14ad725-293f-5ffa-8c3b-a86be012e0ae
 
-	measure 'Total Cities' = DISTINCTCOUNT ( clean_weather_data[city] )
+	/// First day of the current forecast window: the date of the latest load. KPI cards count from here.
+	measure 'Forecast Start' =
+			VAR LastLoad = CALCULATE ( MAX ( clean_weather_data[loaded_at] ), REMOVEFILTERS ( clean_weather_data ) )
+			RETURN DATE ( YEAR ( LastLoad ), MONTH ( LastLoad ), DAY ( LastLoad ) )
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: d3319336-eca0-4547-8ebb-8c448fa7bb9b
+
+	measure 'Total Cities' =
+			VAR FirstDay = [Forecast Start]
+			RETURN CALCULATE ( DISTINCTCOUNT ( clean_weather_data[city] ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) )
 		formatString: 0
 		lineageTag: 0161f940-54c1-51b6-916b-7bdc2702c782
 
@@ -17,15 +27,21 @@ table clean_weather_data
 		formatString: 0.0
 		lineageTag: 06f555ba-8915-5696-b6f8-995c9d19b05b
 
-	measure 'Average Max Temperature' = AVERAGE ( clean_weather_data[temp_max] )
+	measure 'Average Max Temperature' =
+			VAR FirstDay = [Forecast Start]
+			RETURN CALCULATE ( AVERAGE ( clean_weather_data[temp_max] ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) )
 		formatString: 0.0
 		lineageTag: 3251448f-fe1b-519e-b532-4d1d6889ad77
 
-	measure 'Hot Days Count' = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ) + 0
+	measure 'Hot Days Count' =
+			VAR FirstDay = [Forecast Start]
+			RETURN CALCULATE ( COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) ) + 0
 		formatString: 0
 		lineageTag: ae4c2c2b-3dd0-5ccd-9c26-fa2346e2f662
 
-	measure 'Rainy Days Count' = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ) + 0
+	measure 'Rainy Days Count' =
+			VAR FirstDay = [Forecast Start]
+			RETURN CALCULATE ( COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) ) + 0
 		formatString: 0
 		lineageTag: 971f7a29-f904-55cb-b2f9-ae193d9749fc
 

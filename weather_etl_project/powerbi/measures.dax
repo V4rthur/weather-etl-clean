@@ -1,7 +1,14 @@
 // Generated copy of the measures in Weather.SemanticModel (edit them in Power BI).
 
 // ---- table clean_weather_data ----
-Total Cities = DISTINCTCOUNT ( clean_weather_data[city] )
+// First day of the current forecast window (date of the latest load); the KPI cards count from here.
+Forecast Start =
+    VAR LastLoad = CALCULATE ( MAX ( clean_weather_data[loaded_at] ), REMOVEFILTERS ( clean_weather_data ) )
+    RETURN DATE ( YEAR ( LastLoad ), MONTH ( LastLoad ), DAY ( LastLoad ) )
+
+Total Cities =
+    VAR FirstDay = [Forecast Start]
+    RETURN CALCULATE ( DISTINCTCOUNT ( clean_weather_data[city] ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) )
 
 Latest Tashkent Max Temp =
     VAR LatestDay = CALCULATE ( MAX ( clean_weather_data[forecast_date] ), dim_city[city] = "Tashkent" )
@@ -11,11 +18,17 @@ Latest Samarkand Max Temp =
     VAR LatestDay = CALCULATE ( MAX ( clean_weather_data[forecast_date] ), dim_city[city] = "Samarkand" )
     RETURN CALCULATE ( MAX ( clean_weather_data[temp_max] ), dim_city[city] = "Samarkand", clean_weather_data[forecast_date] = LatestDay )
 
-Average Max Temperature = AVERAGE ( clean_weather_data[temp_max] )
+Average Max Temperature =
+    VAR FirstDay = [Forecast Start]
+    RETURN CALCULATE ( AVERAGE ( clean_weather_data[temp_max] ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) )
 
-Hot Days Count = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ) + 0
+Hot Days Count =
+    VAR FirstDay = [Forecast Start]
+    RETURN CALCULATE ( COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[temp_max] >= 30 ) ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) ) + 0
 
-Rainy Days Count = COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ) + 0
+Rainy Days Count =
+    VAR FirstDay = [Forecast Start]
+    RETURN CALCULATE ( COUNTROWS ( FILTER ( clean_weather_data, clean_weather_data[precipitation] > 0 ) ), KEEPFILTERS ( clean_weather_data[forecast_date] >= FirstDay ) ) + 0
 
 Last Refresh Date = FORMAT ( MAX ( clean_weather_data[loaded_at] ), "yyyy-mm-dd" )
 

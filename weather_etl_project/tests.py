@@ -207,6 +207,15 @@ class KpiTests(unittest.TestCase):
         self.assertEqual(kpi.compare("x", 1.000001, 1.0)["status"], "PASS")
         self.assertEqual(kpi.compare("x", 1.1, 1.0)["status"], "FAIL")
 
+    def test_kpis_count_only_the_current_forecast(self):
+        old = dict(city="Tashkent", forecast_date=pd.Timestamp("2026-01-01").date(), temp_max=40.0,
+                   precipitation=5.0, is_hot_day=1, is_rainy=1, loaded_at=pd.Timestamp("2026-01-01 10:00"))
+        new = dict(old, forecast_date=pd.Timestamp("2026-01-02").date(), temp_max=10.0, precipitation=0.0,
+                   is_hot_day=0, is_rainy=0, loaded_at=pd.Timestamp("2026-01-02 10:00"))
+        got = kpi.computed_values(pd.DataFrame([old, new]))
+        self.assertEqual((got["row_count"], got["average_max_temp"], got["hot_days_count"], got["rainy_days_count"]),
+                         (1, 10.0, 0, 0))
+
     def test_compare_none_fails(self):
         self.assertEqual(kpi.compare("x", None, None)["status"], "FAIL")
 
